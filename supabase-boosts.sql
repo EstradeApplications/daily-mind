@@ -7,6 +7,7 @@ returns jsonb language plpgsql security definer set search_path = ''
 as $function$
 declare
  v_user_id uuid := auth.uid(); v_cost integer; v_balance integer; v_new_balance integer; v_transaction_id bigint;
+ v_existing_boost text;
 begin
  if v_user_id is null then raise exception 'Authentication required'; end if;
  v_cost := case p_boost when 'reveal_answer' then 12 when 'remove_two_wrong' then 8 else null end;
@@ -15,7 +16,11 @@ begin
     or p_reference_key !~ '^[A-Za-z0-9:_-]+$' then raise exception 'Invalid boost reference'; end if;
  select w.balance into v_balance from public.dm_wallets w where w.user_id=v_user_id for update;
  if not found then return jsonb_build_object('used',false,'reason','wallet_not_initialized','balance',0,'cost',v_cost); end if;
- if exists(select 1 from public.dm_wallet_transactions t where t.user_id=v_user_id and t.transaction_type='boost_use' and t.reference_key=p_reference_key) then
+ select t.metadata->>'boost' into v_existing_boost
+   from public.dm_wallet_transactions t
+  where t.user_id=v_user_id and t.transaction_type='boost_use' and t.reference_key=p_reference_key;
+ if found then
+  if v_existing_boost is distinct from p_boost then raise exception 'Boost reference already used for another boost'; end if;
   return jsonb_build_object('used',false,'already_used',true,'boost',p_boost,'balance',v_balance,'cost',v_cost);
  end if;
  if v_balance<v_cost then return jsonb_build_object('used',false,'reason','insufficient_balance','balance',v_balance,'cost',v_cost); end if;
