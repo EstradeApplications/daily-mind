@@ -29,6 +29,11 @@ Object.assign(I18N.en,{calendarEyebrow:"YOUR CONSISTENCY",calendarTitle:"Activit
 Object.assign(I18N.de,{calendarEyebrow:"DEINE REGELMÄSSIGKEIT",calendarTitle:"Aktivitätskalender",calendarLegend:"Gespielter Tag",calendarDays:"gespielte Tage",calendarPrev:"Vorheriger Monat",calendarNext:"Nächster Monat",calendarClose:"Schließen",profileHomeCaption:"Dein persönlicher Bereich",profileNameLabel:"Dein Benutzername",profileNamePlaceholder:"Benutzernamen wählen",profileSave:"Benutzernamen speichern",profileSaved:"Profil gespeichert.",profileChooseAvatar:"Wähle deinen Avatar",profilePhoto:"Eigenes Foto hochladen",profilePhotoHint:"Dein Foto wird verkleinert und nur auf diesem Gerät gespeichert.",profilePhotoError:"Dieses Bild kann nicht geladen werden.",profilePhotoTooLarge:"Das Bild ist zu groß (maximal 8 MB).",profileDefault:"Dein Profil",profileNameRequired:"Gib einen Benutzernamen ein.",avatarMan1:"Mann 1",avatarMan2:"Mann 2",avatarWoman1:"Frau 1",avatarWoman2:"Frau 2",avatarDog:"Hund",avatarCat:"Katze"});
 Object.assign(I18N.es,{calendarEyebrow:"TU CONSTANCIA",calendarTitle:"Calendario de actividad",calendarLegend:"Día jugado",calendarDays:"días jugados",calendarPrev:"Mes anterior",calendarNext:"Mes siguiente",calendarClose:"Cerrar",profileHomeCaption:"Tu espacio personal",profileNameLabel:"Tu apodo",profileNamePlaceholder:"Elige un apodo",profileSave:"Guardar apodo",profileSaved:"Perfil guardado.",profileChooseAvatar:"Elige tu avatar",profilePhoto:"Importar una foto personal",profilePhotoHint:"La foto se reduce y se guarda únicamente en este dispositivo.",profilePhotoError:"No se puede cargar esta imagen.",profilePhotoTooLarge:"La imagen es demasiado grande (máximo 8 MB).",profileDefault:"Tu perfil",profileNameRequired:"Introduce un apodo.",avatarMan1:"Hombre 1",avatarMan2:"Hombre 2",avatarWoman1:"Mujer 1",avatarWoman2:"Mujer 2",avatarDog:"Perro",avatarCat:"Gato"});
 
+Object.assign(I18N.fr,{ranking:"Classement",bonusTab:"Bonus",rankingEyebrow:"PARCOURS COLLECTIF",rankingTitle:"Classement hebdomadaire",rankingComingTitle:"Bientôt disponible",rankingIntro:"Le classement hebdomadaire sera activé après la mise en place du service en ligne.",bonusEyebrow:"RÉCOMPENSES",bonusTitle:"Bonus et aides",bonusComingTitle:"Bientôt disponible",bonusIntro:"Les pièces virtuelles et les aides en jeu seront activées après la mise en place du service en ligne."});
+Object.assign(I18N.en,{ranking:"Ranking",bonusTab:"Rewards",rankingEyebrow:"COMMUNITY JOURNEY",rankingTitle:"Weekly ranking",rankingComingTitle:"Coming soon",rankingIntro:"The weekly ranking will be enabled once the online service is set up.",bonusEyebrow:"REWARDS",bonusTitle:"Rewards and boosts",bonusComingTitle:"Coming soon",bonusIntro:"Virtual coins and in-game boosts will be enabled once the online service is set up."});
+Object.assign(I18N.de,{ranking:"Rangliste",bonusTab:"Bonus",rankingEyebrow:"GEMEINSAME REISE",rankingTitle:"Wöchentliche Rangliste",rankingComingTitle:"Demnächst verfügbar",rankingIntro:"Die wöchentliche Rangliste wird nach Einrichtung des Onlinedienstes aktiviert.",bonusEyebrow:"BELOHNUNGEN",bonusTitle:"Boni und Hilfen",bonusComingTitle:"Demnächst verfügbar",bonusIntro:"Virtuelle Münzen und Spielhilfen werden nach Einrichtung des Onlinedienstes aktiviert."});
+Object.assign(I18N.es,{ranking:"Clasificación",bonusTab:"Bonos",rankingEyebrow:"RECORRIDO EN COMUNIDAD",rankingTitle:"Clasificación semanal",rankingComingTitle:"Próximamente",rankingIntro:"La clasificación semanal se activará cuando esté configurado el servicio en línea.",bonusEyebrow:"RECOMPENSAS",bonusTitle:"Bonos y ayudas",bonusComingTitle:"Próximamente",bonusIntro:"Las monedas virtuales y las ayudas del juego se activarán cuando esté configurado el servicio en línea."});
+
 let lang=localStorage.getItem("dm_lang")||"fr";
 if(!["fr","en","de","es"].includes(lang))lang="fr";
 const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
@@ -244,8 +249,8 @@ function ensureRun(){
 }
 function show(name){
  screen=name;
- ["homeScreen","gameScreen","resultScreen","statsScreen","accountScreen","settingsScreen"].forEach(id=>$(id).classList.toggle("hidden",id!==name+"Screen"));
- $("homeNav").classList.toggle("active",name==="home");$("statsNav").classList.toggle("active",name==="stats");$("accountNav").classList.toggle("active",name==="account");$("settingsNav").classList.toggle("active",name==="settings");
+ ["homeScreen","gameScreen","resultScreen","statsScreen","settingsScreen","rankingScreen","bonusScreen"].forEach(id=>$(id).classList.toggle("hidden",id!==name+"Screen"));
+ $("homeNav").classList.toggle("active",name==="home");$("statsNav").classList.toggle("active",name==="stats");$("rankingNav").classList.toggle("active",name==="ranking");$("bonusNav").classList.toggle("active",name==="bonus");$("settingsNav").classList.toggle("active",name==="settings");
 }
 
 let calendarCursor=new Date(today.getFullYear(),today.getMonth(),1);
@@ -387,7 +392,7 @@ function applyLanguage(){
  $("tagline").textContent=t("tag");$("todayLabel").textContent=t("today");$("welcomeTitle").innerHTML=t("welcome");$("welcomeText").textContent=t("intro");
  $("progressLabel").textContent=t("progress");$("scoreLabel").textContent=t("score");$("streakLabel").textContent=t("streak");$("streakCaption").textContent=t("days");
  $("bestLabel").textContent=t("best");$("bestCaption").textContent=t("alltime");
- $("navHome").textContent=t("home");renderProfile();$("navStats").textContent=t("stats");$("navAccount").textContent=t("account");$("navSettings").textContent=t("settings");$("accountEyebrow").textContent=t("accountEyebrow");$("accountTitle").textContent=t("account");$("accountWelcome").textContent=t("account");$("accountIntro").textContent=t("accountIntro");$("accountConnectTitle").textContent=t("accountConnectTitle");$("accountConnectText").textContent=t("accountConnectText");$("settingsEyebrow").textContent=t("settingsEyebrow");$("settingsTitle").textContent=t("settings");$("settingsGeneralTitle").textContent=t("settingsGeneralTitle");$("settingsGeneralText").textContent=t("settingsGeneralText");$("legalTitle").textContent=t("legalTitle");$("legalText").textContent=t("legalText");$("backText").textContent=t("back");
+ $("navHome").textContent=t("home");renderProfile();$("navStats").textContent=t("stats");$("navRanking").textContent=t("ranking");$("navBonus").textContent=t("bonusTab");$("navSettings").textContent=t("settings");$("settingsEyebrow").textContent=t("settingsEyebrow");$("settingsTitle").textContent=t("settings");$("rankingEyebrow").textContent=t("rankingEyebrow");$("rankingTitle").textContent=t("rankingTitle");$("rankingComingTitle").textContent=t("rankingComingTitle");$("rankingIntro").textContent=t("rankingIntro");$("bonusEyebrow").textContent=t("bonusEyebrow");$("bonusTitle").textContent=t("bonusTitle");$("bonusComingTitle").textContent=t("bonusComingTitle");$("bonusIntro").textContent=t("bonusIntro");$("settingsGeneralTitle").textContent=t("settingsGeneralTitle");$("settingsGeneralText").textContent=t("settingsGeneralText");$("legalTitle").textContent=t("legalTitle");$("legalText").textContent=t("legalText");$("backText").textContent=t("back");
  $("validateBtn").textContent=t("validate");$("resultEyebrow").textContent=t("levelDone");$("pointsWord").textContent=t("points");
  $("resultHomeBtn").textContent=data.campaign.level>MAX_LEVEL?t("resultHome"):t("nextLevel");
  $("statsBackText").textContent=t("back");$("statsEyebrow").textContent=t("journey");$("statsTitle").textContent=t("statsTitle");
@@ -401,7 +406,7 @@ $("validateBtn").addEventListener("click",validate);$("nextBtn").addEventListene
 $("backBtn").addEventListener("click",()=>{renderHome();show("home")});
 $("resultHomeBtn").addEventListener("click",()=>{if(data.campaign.level<=MAX_LEVEL){beginLevel()}else{renderHome();show("home")}});
 $("homeNav").addEventListener("click",()=>{renderHome();show("home")});
-$("homeProfileShortcut").addEventListener("click",()=>show("account"));
+$("homeProfileShortcut").addEventListener("click",()=>show("settings"));
 $("streakCalendarBtn").addEventListener("click",openCalendar);
 $("calendarCloseBtn").addEventListener("click",closeCalendar);
 $("calendarPrevBtn").addEventListener("click",()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar()});
@@ -409,7 +414,9 @@ $("calendarNextBtn").addEventListener("click",()=>{calendarCursor=new Date(calen
 $("calendarModal").addEventListener("click",e=>{if(e.target===$("calendarModal"))closeCalendar()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("calendarModal").classList.contains("hidden"))closeCalendar()});
 $("statsNav").addEventListener("click",()=>{renderStats();show("stats")});
-$("accountNav").addEventListener("click",()=>show("account"));
+$("rankingNav").addEventListener("click",()=>show("ranking"));
+$("bonusNav").addEventListener("click",()=>show("bonus"));
+
 $("profileSaveBtn").addEventListener("click",saveProfileName);
 $("profileName").addEventListener("keydown",e=>{if(e.key==="Enter")saveProfileName()});
 $("avatarGrid").addEventListener("click",e=>{const button=e.target.closest(".avatar-option");if(button)chooseProfileAvatar(button.dataset.avatar)});
