@@ -17,7 +17,7 @@ Prototype mobile bilingue (français/anglais), sans compte ni serveur.
 4. Dans le dépôt, ouvrir **Settings → Pages**.
 5. Dans **Build and deployment**, choisir **Deploy from a branch**.
 6. Sélectionner la branche `main` et le dossier `/ (root)`, puis enregistrer.
-7. Attendre la publication. L'adresse sera de la forme `https://VOTRE-PSEUDO.github.io/daily-mind/`.
+7. Attendre la publication. L'application est publiée à l'adresse : https://EstradeApplications.github.io/daily-mind/.
 
 ## Installer sur Android
 1. Ouvrir l'adresse publiée dans Chrome sur Android.
