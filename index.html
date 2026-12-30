@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json?v=21">
   <link rel="icon" href="icons/bulb.svg?v=6">
   <link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
-  <link rel="stylesheet" href="style.css?v=46">
+  <link rel="stylesheet" href="style.css?v=47">
   <title>DAILY MIND</title>
 </head>
 <body>
@@ -96,6 +96,13 @@
           <div class="question-top"><span id="questionCounter">ÉPREUVE 1 SUR 3</span><span id="timerLabel">À TON RYTHME</span></div>
           <div id="questionText" class="question-text"></div>
           <div id="questionVisual" class="question-visual"></div>
+          <section class="game-aids" id="gameAids" aria-label="Aides en jeu">
+            <div class="game-aids-heading"><strong id="gameAidsTitle">Aides disponibles</strong><small id="gameAidsHint">Débit uniquement à l’utilisation</small></div>
+            <div class="game-aids-actions">
+              <button type="button" class="aid-btn" id="aidRevealBtn"><span class="aid-symbol">✓</span><span class="aid-copy"><strong id="aidRevealLabel">Bonne réponse</strong><small>12 jetons</small></span></button>
+              <button type="button" class="aid-btn" id="aidRemoveBtn"><span class="aid-symbol">½</span><span class="aid-copy"><strong id="aidRemoveLabel">Retirer 2 erreurs</strong><small>8 jetons</small></span></button>
+            </div>
+          </section>
           <div id="answerArea" class="answer-area"></div>
           <div id="feedback" class="feedback" aria-live="polite"></div>
           <button id="validateBtn" class="primary-btn" disabled>Valider ma réponse</button>
@@ -199,9 +206,20 @@
         <p class="ranking-rules" id="rankingRules">Les groupes accueillent jusqu’à 30 joueurs réels. Un nouveau classement commence chaque lundi, selon l’heure de La Réunion.</p>
       </section>
       <section id="bonusScreen" class="screen hidden">
-        <div class="eyebrow" id="bonusEyebrow">RÉCOMPENSES</div>
-        <h1 id="bonusTitle">Bonus</h1>
-        <div class="card account-card"><h2 id="bonusComingTitle">Bientôt disponible</h2><p id="bonusIntro">Les pièces virtuelles et les aides en jeu seront activées après la mise en place du service en ligne.</p></div>
+        <div class="eyebrow" id="bonusEyebrow">RÉCOMPENSES</div><h1 id="bonusTitle">Bonus et aides</h1>
+        <div class="bonus-wallet-card"><span class="bonus-wallet-coin" aria-hidden="true">DM</span><span class="bonus-wallet-copy"><small id="bonusWalletLabel">Votre cagnotte</small><strong id="bonusWalletBalance">0 jeton</strong></span><span class="bonus-wallet-status" id="bonusWalletStatus">Compte non connecté</span></div>
+        <p class="bonus-intro" id="bonusIntro">Les aides s’utilisent pendant une épreuve. Les jetons sont débités uniquement au moment de leur utilisation.</p>
+        <div class="bonus-section-heading" id="bonusAidsHeading">Aides disponibles</div>
+        <div class="bonus-aids-list">
+          <article class="bonus-aid-card"><span class="bonus-aid-icon reveal">✓</span><div class="bonus-aid-copy"><h2 id="bonusRevealTitle">Donner la bonne réponse</h2><p id="bonusRevealDescription">Affiche la bonne réponse et valide l’épreuve sans attribuer de points.</p></div><strong class="bonus-aid-price"><span class="dm-coin">DM</span> 12</strong></article>
+          <article class="bonus-aid-card"><span class="bonus-aid-icon remove">½</span><div class="bonus-aid-copy"><h2 id="bonusRemoveTitle">Retirer deux mauvaises réponses</h2><p id="bonusRemoveDescription">Élimine deux propositions incorrectes. Une bonne réponse conserve ses points habituels.</p></div><strong class="bonus-aid-price"><span class="dm-coin">DM</span> 8</strong></article>
+        </div>
+        <div class="bonus-how-card"><h2 id="bonusHowTitle">Obtenir des jetons</h2>
+          <div class="bonus-earning-row"><span class="bonus-earning-icon">☀</span><span><strong id="bonusDailyTitle">Connexion quotidienne</strong><small id="bonusDailyDescription">1, 2, 3, 4, 5, 7 puis 10 jetons sur sept jours consécutifs.</small></span></div>
+          <div class="bonus-earning-row upcoming"><span class="bonus-earning-icon">✦</span><span><strong id="bonusProgressTitle">Paliers de progression</strong><small id="bonusProgressDescription">Les récompenses par paliers de points cumulés seront activées dans une prochaine étape.</small></span><em id="bonusUpcomingLabel">À venir</em></div>
+          <div class="bonus-earning-row upcoming"><span class="bonus-earning-icon">♜</span><span><strong id="bonusRankTitle">Classement hebdomadaire</strong><small id="bonusRankDescription">Les récompenses du classement seront versées après activation du service dédié.</small></span><em id="bonusUpcomingRankLabel">À venir</em></div>
+        </div>
+        <button type="button" class="text-btn bonus-settings-btn" id="bonusSettingsBtn">Ouvrir les paramètres du compte</button>
       </section>
     </main>
     <nav class="bottom-nav" aria-label="Navigation principale">
@@ -213,6 +231,6 @@
     </nav>
     <footer><span>DAILY MIND</span><span>THINK A LITTLE EVERY DAY</span></footer>
   </div>
-  <script src="game.js?v=46"></script>
+  <script src="game.js?v=47"></script>
 </body>
 </html>
