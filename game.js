@@ -683,6 +683,10 @@ function ensureRun(){
   run.difficulties=TYPES.map(type=>previousDifficulties[previousTypes.indexOf(type)]||"easy");
   run.pointsOrderVersion=2;
  }
+ run.answers=Array.from({length:3},(_,i)=>{
+  const answer=run.answers[i];
+  return answer&&typeof answer==="object"?answer:null;
+ });
  run.index=run.answers.findIndex(answer=>!answer);
  if(run.index<0)run.index=3;
  save();
@@ -733,10 +737,11 @@ function closeCalendar(){
 }
 function renderHome(){
  const c=data.campaign,run=c.run;
+ const completedAnswers=run&&Array.isArray(run.answers)?run.answers.filter(Boolean).length:0;
  renderWalletBalance();
- $("progressValue").textContent=(run?run.answers.length:0)+"/3";
+ $("progressValue").textContent=completedAnswers+"/3";
  $("todayScore").textContent=c.todayPoints||0;
- $("progressBar").style.width=((run?run.answers.length:0)/3*100)+"%";
+ $("progressBar").style.width=(completedAnswers/3*100)+"%";
  $("challengeList").innerHTML=TYPES.map((type,i)=>{
   const done=!!(run&&run.answers[i]);
   return '<div class="challenge-row '+(done?"done":"")+'"><span class="challenge-symbol">'+(["◈","×","∑"][i])+'</span><span class="challenge-info"><strong>'+t(type)+'</strong><small>'+t(type+"Sub")+'</small></span><span class="challenge-check '+(done?"checked":"")+'" aria-label="'+(done?t("finished"):"")+'">'+(done?"✓":"")+'</span></div>';
@@ -794,8 +799,10 @@ function startQuestion(){
 }
 function validate(){
  refreshDateState();
+ const run=data.campaign.run;
+ if(!run||!currentQuestion||!Number.isInteger(run.index)||run.index<0||run.index>2||run.answers[run.index])return;
  if(selected===null){$("feedback").textContent=t("choose");return}
- const run=data.campaign.run,index=run.index,difficulty=run.difficulties[index];
+ const index=run.index,difficulty=run.difficulties[index];
  const good=selected===currentQuestion.answer;
  const points=good?POINTS_BY_TYPE[currentQuestion.type]:0;
  run.answers[index]={type:currentQuestion.type,difficulty:difficulty,good:good,points:points,selected:selected};
@@ -813,8 +820,17 @@ function validate(){
 }
 function completeLevel(){
  const c=data.campaign,run=c.run;
+ if(!run||run.level!==c.level)return false;
+ run.answers=Array.from({length:3},(_,i)=>{
+  const answer=run.answers&&run.answers[i];
+  return answer&&typeof answer==="object"?answer:null;
+ });
+ const invalidIndex=run.answers.findIndex((answer,i)=>!answer||answer.type!==TYPES[i]||typeof answer.good!=="boolean"||!Number.isFinite(Number(answer.points))||Number(answer.points)<0||typeof answer.selected!=="string");
+ if(invalidIndex!==-1){
+  run.index=invalidIndex;save();startQuestion();return false;
+ }
  const correct=run.answers.filter(x=>x.good).length;
- const baseScore=run.answers.reduce((sum,x)=>sum+x.points,0);
+ const baseScore=run.answers.reduce((sum,x)=>sum+Number(x.points),0);
  const bonus=correct===3?10:0;
  c.points+=bonus;c.todayPoints+=bonus;
  c.completedLevels++;c.history.push({level:run.level,score:baseScore+bonus,date:dateKey,correct:correct});
@@ -826,9 +842,11 @@ function completeLevel(){
  $("resultTitle").textContent=c.level>MAX_LEVEL?t("levelComplete"):t("great");
  $("resultHomeBtn").textContent=c.level>MAX_LEVEL?t("resultHome"):t("nextLevel");
  renderHome();show("result");
+ return true;
 }
 function next(){
  const run=data.campaign.run;
+ if(!run)return;
  if(run.index<2){run.index++;save();startQuestion();return}
  completeLevel();
 }
