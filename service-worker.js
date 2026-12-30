@@ -1,4 +1,4 @@
-const CACHE="daily-mind-v6";
+const CACHE="daily-mind-v7";
 const FILES=["./","./index.html","./style.css","./game.js","./manifest.json","./icons/bulb.svg?v=6"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
