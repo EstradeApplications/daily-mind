@@ -4,23 +4,23 @@ const $ = id => document.getElementById(id);
 const STORE = "dailyMind_v1";
 const today = new Date();
 const dateKey = today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
-const MAX_LEVEL = 1000;
+const MAX_LEVEL = 5000;
 const I18N = {
  fr:{
-  promptLogic:"Quel nombre complète cette suite ?",promptObserve:"Quel symbole est différent des autres ?",promptSpeed:"Combien font :",historyLevel:"Niveau",globalProgress:"PARCOURS GLOBAL",
-  tag:"Le jeu de réflexion",today:"VOTRE PARCOURS",welcome:"Un esprit affûté.<br><em>Un niveau après l'autre.</em>",intro:"Trois épreuves pour franchir chaque niveau.",progress:"PROGRESSION DU NIVEAU",score:"POINTS DU JOUR",streak:"SÉRIE QUOTIDIENNE",days:"jours consécutifs",best:"SCORE CUMULÉ",alltime:"depuis le début",home:"Jeu",stats:"Statistiques",back:"Retour",level:"NIVEAU",of:"SUR",logic:"Logique",logicSub:"Déduire la suite",observe:"Observation",observeSub:"Repérer l'intrus",speed:"Calcul mental",speedSub:"Résoudre le calcul",question:"ÉPREUVE",easy:"FACILE",medium:"INTERMÉDIAIRE",hard:"DIFFICILE",time:"À TON RYTHME",validate:"Valider ma réponse",continue:"Continuer",choose:"Choisis une réponse pour continuer.",correct:"Bonne réponse !",wrong:"Pas tout à fait. La bonne réponse est ",points:"POINTS",levelDone:"NIVEAU TERMINÉ",great:"Bien joué !",levelText:"Tu as franchi ce niveau. Le suivant est débloqué.",nextLevel:"NIVEAU SUIVANT",resultHome:"Retour au parcours",journey:"VOTRE PARCOURS",statsTitle:"Statistiques",played:"JOURS JOUÉS",total:"POINTS CUMULÉS",bestDay:"NIVEAU ACTUEL",currentStreak:"SÉRIE ACTUELLE",history:"Derniers niveaux terminés",empty:"Votre historique apparaîtra ici.",reset:"Réinitialiser mes données",confirm:"Effacer toute la progression et les scores ?",play:"JOUER",resume:"REPRENDRE",finished:"TERMINÉ",dailyBonus:"La série quotidienne est un bonus de motivation.",levelComplete:"1000 NIVEAUX TERMINÉS",campaignDone:"Félicitations ! Vous avez terminé le parcours initial.",bonus:"Bonus de niveau",dayLabel:"Aujourd'hui",pts:"pts",account:"Compte",accountEyebrow:"ESPACE PERSONNEL",accountIntro:"Créez votre profil pour personnaliser votre expérience.",accountLocalTitle:"Profil sur cet appareil",accountLocalText:"La création du pseudo et le choix de l’avatar seront disponibles dans la prochaine étape.",accountConnectTitle:"Connexion",accountConnectText:"Les connexions Google, Facebook et e-mail seront préparées après la mise en place du profil.",settings:"Paramètres",settingsEyebrow:"APPLICATION",settingsGeneralTitle:"Préférences générales",settingsGeneralText:"Les paramètres de l’application seront regroupés ici.",legalTitle:"Informations légales",legalText:"Les mentions légales seront intégrées dans cet espace."
+  promptLogic:"Quel nombre complète cette suite ?",promptObserve:"Quel symbole est présent en quantité différente ?",promptSpeed:"Combien font :",historyLevel:"Niveau",globalProgress:"PARCOURS GLOBAL",
+  tag:"Le jeu de réflexion",today:"VOTRE PARCOURS",welcome:"Un esprit affûté.<br><em>Un niveau après l'autre.</em>",intro:"Trois épreuves pour franchir chaque niveau.",progress:"PROGRESSION DU NIVEAU",score:"POINTS DU JOUR",streak:"SÉRIE QUOTIDIENNE",days:"jours consécutifs",best:"SCORE CUMULÉ",alltime:"depuis le début",home:"Jeu",stats:"Statistiques",back:"Retour",level:"NIVEAU",of:"SUR",logic:"Logique",logicSub:"Déduire la suite",observe:"Observation",observeSub:"Repérer l'intrus",speed:"Calcul mental",speedSub:"Résoudre le calcul",question:"ÉPREUVE",easy:"FACILE",medium:"INTERMÉDIAIRE",hard:"DIFFICILE",time:"À TON RYTHME",validate:"Valider ma réponse",continue:"Continuer",choose:"Choisis une réponse pour continuer.",correct:"Bonne réponse !",wrong:"Pas tout à fait. La bonne réponse est ",points:"POINTS",levelDone:"NIVEAU TERMINÉ",great:"Bien joué !",levelText:"Tu as franchi ce niveau. Le suivant est débloqué.",nextLevel:"NIVEAU SUIVANT",resultHome:"Retour au parcours",journey:"VOTRE PARCOURS",statsTitle:"Statistiques",played:"JOURS JOUÉS",total:"POINTS CUMULÉS",bestDay:"NIVEAU ACTUEL",currentStreak:"SÉRIE ACTUELLE",history:"Derniers niveaux terminés",empty:"Votre historique apparaîtra ici.",reset:"Réinitialiser mes données",confirm:"Effacer toute la progression et les scores ?",play:"JOUER",resume:"REPRENDRE",finished:"TERMINÉ",dailyBonus:"La série quotidienne est un bonus de motivation.",levelComplete:"5000 NIVEAUX TERMINÉS",campaignDone:"Félicitations ! Vous avez terminé le parcours initial.",bonus:"Bonus de niveau",dayLabel:"Aujourd'hui",pts:"pts",account:"Compte",accountEyebrow:"ESPACE PERSONNEL",accountIntro:"Créez votre profil pour personnaliser votre expérience.",accountLocalTitle:"Profil sur cet appareil",accountLocalText:"La création du pseudo et le choix de l’avatar seront disponibles dans la prochaine étape.",accountConnectTitle:"Connexion",accountConnectText:"Les connexions Google, Facebook et e-mail seront préparées après la mise en place du profil.",settings:"Paramètres",settingsEyebrow:"APPLICATION",settingsGeneralTitle:"Préférences générales",settingsGeneralText:"Les paramètres de l’application seront regroupés ici.",legalTitle:"Informations légales",legalText:"Les mentions légales seront intégrées dans cet espace."
  },
  en:{
-  promptLogic:"Which number completes this sequence?",promptObserve:"Which symbol is different from the others?",promptSpeed:"What is:",historyLevel:"LEVEL PROGRESS",globalProgress:"OVERALL PROGRESS",
-  tag:"The brain game",today:"YOUR JOURNEY",welcome:"A sharper mind.<br><em>One level at a time.</em>",intro:"Three challenges to complete each level.",progress:"LEVEL PROGRESS",score:"TODAY'S POINTS",streak:"DAILY STREAK",days:"days in a row",best:"TOTAL SCORE",alltime:"since the beginning",home:"Game",stats:"Statistics",back:"Back",level:"LEVEL",of:"OF",logic:"Logic",logicSub:"Find the pattern",observe:"Observation",observeSub:"Spot the odd one out",speed:"Mental maths",speedSub:"Solve the calculation",question:"CHALLENGE",easy:"EASY",medium:"INTERMEDIATE",hard:"HARD",time:"TAKE YOUR TIME",validate:"Check my answer",continue:"Continue",choose:"Choose an answer to continue.",correct:"Correct!",wrong:"Not quite. The answer is ",points:"POINTS",levelDone:"LEVEL COMPLETE",great:"Well done!",levelText:"You cleared this level. The next one is unlocked.",nextLevel:"NEXT LEVEL",resultHome:"Back to journey",journey:"YOUR JOURNEY",statsTitle:"Statistics",played:"DAYS PLAYED",total:"TOTAL POINTS",bestDay:"CURRENT LEVEL",currentStreak:"CURRENT STREAK",history:"Recently completed levels",empty:"Your history will appear here.",reset:"Reset my data",confirm:"Delete all progress and scores?",play:"PLAY",resume:"RESUME",finished:"DONE",dailyBonus:"Your daily streak is a motivational bonus.",levelComplete:"ALL 1,000 LEVELS COMPLETE",campaignDone:"Congratulations! You completed the initial journey.",bonus:"Level bonus",dayLabel:"Today",pts:"pts"
+  promptLogic:"Which number completes this sequence?",promptObserve:"Which symbol appears in a different quantity?",promptSpeed:"What is:",historyLevel:"LEVEL PROGRESS",globalProgress:"OVERALL PROGRESS",
+  tag:"The brain game",today:"YOUR JOURNEY",welcome:"A sharper mind.<br><em>One level at a time.</em>",intro:"Three challenges to complete each level.",progress:"LEVEL PROGRESS",score:"TODAY'S POINTS",streak:"DAILY STREAK",days:"days in a row",best:"TOTAL SCORE",alltime:"since the beginning",home:"Game",stats:"Statistics",back:"Back",level:"LEVEL",of:"OF",logic:"Logic",logicSub:"Find the pattern",observe:"Observation",observeSub:"Spot the odd one out",speed:"Mental maths",speedSub:"Solve the calculation",question:"CHALLENGE",easy:"EASY",medium:"INTERMEDIATE",hard:"HARD",time:"TAKE YOUR TIME",validate:"Check my answer",continue:"Continue",choose:"Choose an answer to continue.",correct:"Correct!",wrong:"Not quite. The answer is ",points:"POINTS",levelDone:"LEVEL COMPLETE",great:"Well done!",levelText:"You cleared this level. The next one is unlocked.",nextLevel:"NEXT LEVEL",resultHome:"Back to journey",journey:"YOUR JOURNEY",statsTitle:"Statistics",played:"DAYS PLAYED",total:"TOTAL POINTS",bestDay:"CURRENT LEVEL",currentStreak:"CURRENT STREAK",history:"Recently completed levels",empty:"Your history will appear here.",reset:"Reset my data",confirm:"Delete all progress and scores?",play:"PLAY",resume:"RESUME",finished:"DONE",dailyBonus:"Your daily streak is a motivational bonus.",levelComplete:"ALL 5,000 LEVELS COMPLETE",campaignDone:"Congratulations! You completed the initial journey.",bonus:"Level bonus",dayLabel:"Today",pts:"pts"
  }
 
 ,
  de:{
-  tag:"Das Denkspiel",today:"DEINE REISE",welcome:"Ein wacher Geist.<br><em>Ein Level nach dem anderen.</em>",intro:"Drei Aufgaben für jedes Level.",progress:"LEVEL-FORTSCHRITT",score:"PUNKTE HEUTE",streak:"TÄGLICHE SERIE",days:"Tage in Folge",best:"GESAMTPUNKTZAHL",alltime:"seit Beginn",home:"Spiel",stats:"Statistik",back:"Zurück",level:"LEVEL",of:"VON",logic:"Logik",logicSub:"Die Zahlenfolge erkennen",observe:"Beobachtung",observeSub:"Das fremde Symbol finden",speed:"Kopfrechnen",speedSub:"Die Rechnung lösen",question:"AUFGABE",easy:"LEICHT",medium:"MITTEL",hard:"SCHWER",time:"IN DEINEM TEMPO",validate:"Antwort prüfen",continue:"Weiter",choose:"Wähle eine Antwort, um fortzufahren.",correct:"Richtig!",wrong:"Nicht ganz. Die richtige Antwort ist ",points:"PUNKTE",levelDone:"LEVEL ABGESCHLOSSEN",great:"Gut gemacht!",levelText:"Du hast dieses Level geschafft. Das nächste ist freigeschaltet.",nextLevel:"NÄCHSTES LEVEL",resultHome:"Zurück zur Reise",journey:"DEINE REISE",statsTitle:"Statistik",played:"GESPIELTE TAGE",total:"GESAMTPUNKTE",bestDay:"AKTUELLES LEVEL",currentStreak:"AKTUELLE SERIE",history:"Zuletzt abgeschlossene Level",empty:"Dein Verlauf wird hier angezeigt.",reset:"Meine Daten zurücksetzen",confirm:"Den gesamten Fortschritt und alle Punkte löschen?",play:"SPIELEN",resume:"FORTSETZEN",finished:"FERTIG",dailyBonus:"Die tägliche Serie ist ein Motivationsbonus.",levelComplete:"1.000 LEVEL ABGESCHLOSSEN",campaignDone:"Glückwunsch! Du hast den gesamten ersten Spielpfad abgeschlossen.",bonus:"Level-Bonus",dayLabel:"Heute",pts:"Pkt.",promptLogic:"Welche Zahl vervollständigt diese Folge?",promptObserve:"Welches Symbol unterscheidet sich von den anderen?",promptSpeed:"Wie viel ist:",historyLevel:"Level",globalProgress:"GESAMTFORTSCHRITT",account:"Account",accountEyebrow:"PERSONAL SPACE",accountIntro:"Create your profile to personalise your experience.",accountLocalTitle:"Profile on this device",accountLocalText:"Username creation and avatar selection will be available in the next step.",accountConnectTitle:"Sign in",accountConnectText:"Google, Facebook and email sign-in will be prepared after the profile is in place.",settings:"Settings",settingsEyebrow:"APPLICATION",settingsGeneralTitle:"General preferences",settingsGeneralText:"App preferences will be grouped here.",legalTitle:"Legal information",legalText:"The legal notices will be added in this section.",account:"Konto",accountEyebrow:"PERSÖNLICHER BEREICH",accountIntro:"Erstelle dein Profil und passe deine Erfahrung an.",accountLocalTitle:"Profil auf diesem Gerät",accountLocalText:"Benutzername und Avatar werden im nächsten Schritt verfügbar sein.",accountConnectTitle:"Anmelden",accountConnectText:"Die Anmeldung mit Google, Facebook und E-Mail wird nach der Profileinrichtung vorbereitet.",settings:"Einstellungen",settingsEyebrow:"ANWENDUNG",settingsGeneralTitle:"Allgemeine Einstellungen",settingsGeneralText:"Die App-Einstellungen werden hier zusammengefasst.",legalTitle:"Rechtliche Informationen",legalText:"Die rechtlichen Hinweise werden in diesem Bereich eingefügt."
+  tag:"Das Denkspiel",today:"DEINE REISE",welcome:"Ein wacher Geist.<br><em>Ein Level nach dem anderen.</em>",intro:"Drei Aufgaben für jedes Level.",progress:"LEVEL-FORTSCHRITT",score:"PUNKTE HEUTE",streak:"TÄGLICHE SERIE",days:"Tage in Folge",best:"GESAMTPUNKTZAHL",alltime:"seit Beginn",home:"Spiel",stats:"Statistik",back:"Zurück",level:"LEVEL",of:"VON",logic:"Logik",logicSub:"Die Zahlenfolge erkennen",observe:"Beobachtung",observeSub:"Das fremde Symbol finden",speed:"Kopfrechnen",speedSub:"Die Rechnung lösen",question:"AUFGABE",easy:"LEICHT",medium:"MITTEL",hard:"SCHWER",time:"IN DEINEM TEMPO",validate:"Antwort prüfen",continue:"Weiter",choose:"Wähle eine Antwort, um fortzufahren.",correct:"Richtig!",wrong:"Nicht ganz. Die richtige Antwort ist ",points:"PUNKTE",levelDone:"LEVEL ABGESCHLOSSEN",great:"Gut gemacht!",levelText:"Du hast dieses Level geschafft. Das nächste ist freigeschaltet.",nextLevel:"NÄCHSTES LEVEL",resultHome:"Zurück zur Reise",journey:"DEINE REISE",statsTitle:"Statistik",played:"GESPIELTE TAGE",total:"GESAMTPUNKTE",bestDay:"AKTUELLES LEVEL",currentStreak:"AKTUELLE SERIE",history:"Zuletzt abgeschlossene Level",empty:"Dein Verlauf wird hier angezeigt.",reset:"Meine Daten zurücksetzen",confirm:"Den gesamten Fortschritt und alle Punkte löschen?",play:"SPIELEN",resume:"FORTSETZEN",finished:"FERTIG",dailyBonus:"Die tägliche Serie ist ein Motivationsbonus.",levelComplete:"5.000 LEVEL ABGESCHLOSSEN",campaignDone:"Glückwunsch! Du hast den gesamten ersten Spielpfad abgeschlossen.",bonus:"Level-Bonus",dayLabel:"Heute",pts:"Pkt.",promptLogic:"Welche Zahl vervollständigt diese Folge?",promptObserve:"Welches Symbol kommt in einer anderen Anzahl vor?",promptSpeed:"Wie viel ist:",historyLevel:"Level",globalProgress:"GESAMTFORTSCHRITT",account:"Account",accountEyebrow:"PERSONAL SPACE",accountIntro:"Create your profile to personalise your experience.",accountLocalTitle:"Profile on this device",accountLocalText:"Username creation and avatar selection will be available in the next step.",accountConnectTitle:"Sign in",accountConnectText:"Google, Facebook and email sign-in will be prepared after the profile is in place.",settings:"Settings",settingsEyebrow:"APPLICATION",settingsGeneralTitle:"General preferences",settingsGeneralText:"App preferences will be grouped here.",legalTitle:"Legal information",legalText:"The legal notices will be added in this section.",account:"Konto",accountEyebrow:"PERSÖNLICHER BEREICH",accountIntro:"Erstelle dein Profil und passe deine Erfahrung an.",accountLocalTitle:"Profil auf diesem Gerät",accountLocalText:"Benutzername und Avatar werden im nächsten Schritt verfügbar sein.",accountConnectTitle:"Anmelden",accountConnectText:"Die Anmeldung mit Google, Facebook und E-Mail wird nach der Profileinrichtung vorbereitet.",settings:"Einstellungen",settingsEyebrow:"ANWENDUNG",settingsGeneralTitle:"Allgemeine Einstellungen",settingsGeneralText:"Die App-Einstellungen werden hier zusammengefasst.",legalTitle:"Rechtliche Informationen",legalText:"Die rechtlichen Hinweise werden in diesem Bereich eingefügt."
  },
  es:{
-  tag:"El juego de ingenio",today:"TU RECORRIDO",welcome:"Una mente despierta.<br><em>Un nivel tras otro.</em>",intro:"Tres pruebas para completar cada nivel.",progress:"PROGRESO DEL NIVEL",score:"PUNTOS DE HOY",streak:"RACHA DIARIA",days:"días seguidos",best:"PUNTUACIÓN TOTAL",alltime:"desde el comienzo",home:"Juego",stats:"Estadísticas",back:"Volver",level:"NIVEL",of:"DE",logic:"Lógica",logicSub:"Descubrir la secuencia",observe:"Observación",observeSub:"Encontrar el elemento distinto",speed:"Cálculo mental",speedSub:"Resolver la operación",question:"PRUEBA",easy:"FÁCIL",medium:"INTERMEDIO",hard:"DIFÍCIL",time:"A TU RITMO",validate:"Comprobar respuesta",continue:"Continuar",choose:"Elige una respuesta para continuar.",correct:"¡Correcto!",wrong:"No exactamente. La respuesta correcta es ",points:"PUNTOS",levelDone:"NIVEL COMPLETADO",great:"¡Bien hecho!",levelText:"Has superado este nivel. El siguiente está desbloqueado.",nextLevel:"SIGUIENTE NIVEL",resultHome:"Volver al recorrido",journey:"TU RECORRIDO",statsTitle:"Estadísticas",played:"DÍAS JUGADOS",total:"PUNTOS TOTALES",bestDay:"NIVEL ACTUAL",currentStreak:"RACHA ACTUAL",history:"Últimos niveles completados",empty:"Tu historial aparecerá aquí.",reset:"Restablecer mis datos",confirm:"¿Borrar todo el progreso y las puntuaciones?",play:"JUGAR",resume:"CONTINUAR",finished:"COMPLETADO",dailyBonus:"La racha diaria es una bonificación motivadora.",levelComplete:"1.000 NIVELES COMPLETADOS",campaignDone:"¡Enhorabuena! Has completado el recorrido inicial.",bonus:"Bonificación de nivel",dayLabel:"Hoy",pts:"pts.",promptLogic:"¿Qué número completa esta secuencia?",promptObserve:"¿Qué símbolo es diferente de los demás?",promptSpeed:"¿Cuánto es:",historyLevel:"Nivel",globalProgress:"PROGRESO GLOBAL",account:"Cuenta",accountEyebrow:"ESPACIO PERSONAL",accountIntro:"Crea tu perfil para personalizar tu experiencia.",accountLocalTitle:"Perfil en este dispositivo",accountLocalText:"La creación del apodo y la elección del avatar estarán disponibles en el siguiente paso.",accountConnectTitle:"Iniciar sesión",accountConnectText:"El acceso con Google, Facebook y correo electrónico se preparará después de configurar el perfil.",settings:"Ajustes",settingsEyebrow:"APLICACIÓN",settingsGeneralTitle:"Preferencias generales",settingsGeneralText:"Las preferencias de la aplicación se reunirán aquí.",legalTitle:"Información legal",legalText:"Los avisos legales se integrarán en este apartado."
+  tag:"El juego de ingenio",today:"TU RECORRIDO",welcome:"Una mente despierta.<br><em>Un nivel tras otro.</em>",intro:"Tres pruebas para completar cada nivel.",progress:"PROGRESO DEL NIVEL",score:"PUNTOS DE HOY",streak:"RACHA DIARIA",days:"días seguidos",best:"PUNTUACIÓN TOTAL",alltime:"desde el comienzo",home:"Juego",stats:"Estadísticas",back:"Volver",level:"NIVEL",of:"DE",logic:"Lógica",logicSub:"Descubrir la secuencia",observe:"Observación",observeSub:"Encontrar el elemento distinto",speed:"Cálculo mental",speedSub:"Resolver la operación",question:"PRUEBA",easy:"FÁCIL",medium:"INTERMEDIO",hard:"DIFÍCIL",time:"A TU RITMO",validate:"Comprobar respuesta",continue:"Continuar",choose:"Elige una respuesta para continuar.",correct:"¡Correcto!",wrong:"No exactamente. La respuesta correcta es ",points:"PUNTOS",levelDone:"NIVEL COMPLETADO",great:"¡Bien hecho!",levelText:"Has superado este nivel. El siguiente está desbloqueado.",nextLevel:"SIGUIENTE NIVEL",resultHome:"Volver al recorrido",journey:"TU RECORRIDO",statsTitle:"Estadísticas",played:"DÍAS JUGADOS",total:"PUNTOS TOTALES",bestDay:"NIVEL ACTUAL",currentStreak:"RACHA ACTUAL",history:"Últimos niveles completados",empty:"Tu historial aparecerá aquí.",reset:"Restablecer mis datos",confirm:"¿Borrar todo el progreso y las puntuaciones?",play:"JUGAR",resume:"CONTINUAR",finished:"COMPLETADO",dailyBonus:"La racha diaria es una bonificación motivadora.",levelComplete:"5.000 NIVELES COMPLETADOS",campaignDone:"¡Enhorabuena! Has completado el recorrido inicial.",bonus:"Bonificación de nivel",dayLabel:"Hoy",pts:"pts.",promptLogic:"¿Qué número completa esta secuencia?",promptObserve:"¿Qué símbolo aparece en una cantidad diferente?",promptSpeed:"¿Cuánto es:",historyLevel:"Nivel",globalProgress:"PROGRESO GLOBAL",account:"Cuenta",accountEyebrow:"ESPACIO PERSONAL",accountIntro:"Crea tu perfil para personalizar tu experiencia.",accountLocalTitle:"Perfil en este dispositivo",accountLocalText:"La creación del apodo y la elección del avatar estarán disponibles en el siguiente paso.",accountConnectTitle:"Iniciar sesión",accountConnectText:"El acceso con Google, Facebook y correo electrónico se preparará después de configurar el perfil.",settings:"Ajustes",settingsEyebrow:"APLICACIÓN",settingsGeneralTitle:"Preferencias generales",settingsGeneralText:"Las preferencias de la aplicación se reunirán aquí.",legalTitle:"Información legal",legalText:"Los avisos legales se integrarán en este apartado."
  }
 };
 
@@ -146,51 +146,97 @@ function optionsFor(answer,r,spread){
 function makeQuestion(type,difficulty,seed){
  const r=seeded(seed+":"+type+":"+difficulty);
  if(type==="logic"){
-  const pattern=Math.floor(r()*4);let seq=[],answer=0;
+  const pattern=Math.floor(r()*10);let seq=[],answer=0;
   if(pattern===0){
-   const start=1+Math.floor(r()*25),step=1+Math.floor(r()*(difficulty==="easy"?5:difficulty==="medium"?11:19));
+   const start=1+Math.floor(r()*40),step=1+Math.floor(r()*(difficulty==="easy"?5:difficulty==="medium"?13:25));
    seq=Array.from({length:4},(_,i)=>start+i*step);answer=start+4*step;
   }else if(pattern===1){
-   const offset=Math.floor(r()*9)-4,base=1+Math.floor(r()*5);
+   const offset=Math.floor(r()*11)-5,base=1+Math.floor(r()*(difficulty==="easy"?4:difficulty==="medium"?7:10));
    seq=Array.from({length:4},(_,i)=>(base+i)*(base+i)+offset);answer=(base+4)*(base+4)+offset;
   }else if(pattern===2){
-   const base=pick([2,3],r),start=1+Math.floor(r()*4);
+   const base=pick(difficulty==="easy"?[2]:[2,3],r),start=1+Math.floor(r()*5);
    seq=Array.from({length:4},(_,i)=>start*Math.pow(base,i));answer=start*Math.pow(base,4);
+  }else if(pattern===3){
+   let a=1+Math.floor(r()*8),b=a+1+Math.floor(r()*8);seq=[a,b];
+   while(seq.length<4)seq.push(seq[seq.length-1]+seq[seq.length-2]);answer=seq[3]+seq[2];
+  }else if(pattern===4){
+   const start=2+Math.floor(r()*20),step=1+Math.floor(r()*5);
+   seq=Array.from({length:4},(_,i)=>start+i*(step+i));answer=start+4*(step+4);
+  }else if(pattern===5){
+   const start=1+Math.floor(r()*8),delta=1+Math.floor(r()*(difficulty==="easy"?3:difficulty==="medium"?6:10));
+   seq=[start];for(let i=1;i<4;i++)seq.push(seq[i-1]+delta*i);answer=seq[3]+delta*4;
+  }else if(pattern===6){
+   const start=1+Math.floor(r()*8);
+   seq=Array.from({length:4},(_,i)=>((start+i)*(start+i+1))/2);answer=((start+4)*(start+5))/2;
+  }else if(pattern===7){
+   const a=2+Math.floor(r()*7),b=1+Math.floor(r()*5);
+   seq=[a,b,a+2,b+2];answer=a+4;
+  }else if(pattern===8){
+   const start=2+Math.floor(r()*12),factor=2+Math.floor(r()*3);
+   seq=Array.from({length:4},(_,i)=>start+i*factor*2);answer=start+4*factor*2;
   }else{
-   let a=1+Math.floor(r()*5),b=a+1+Math.floor(r()*5);seq=[a,b];
-   while(seq.length<4)seq.push(seq[seq.length-1]+seq[seq.length-2]);
-   answer=seq[3]+seq[2];
+   const a=2+Math.floor(r()*9),b=1+Math.floor(r()*6);
+   seq=[a,a+b,a+2*b+1,a+3*b+3];answer=a+4*b+6;
   }
   const shown=seq.join("   ·   ")+"   ·   ?";
-  return {type:"logic",title:"logic",subtitle:"logicSub",icon:"∑",prompt:t("promptLogic"),visual:shown,answer:String(answer),options:optionsFor(answer,r,Math.max(4,Math.floor(answer*.22)))};
+  return {type:"logic",title:"logic",subtitle:"logicSub",icon:"∑",prompt:t("promptLogic"),visual:shown,answer:String(answer),options:optionsFor(answer,r,Math.max(5,Math.floor(Math.abs(answer)*.2)))};
  }
  if(type==="observe"){
-  const shapes=["●","◆","▲","■","⬟","✦","○","◇","△","□"];
-  const target=pick(shapes,r),other=pick(shapes.filter(x=>x!==target),r);
-  const count=difficulty==="easy"?8:difficulty==="medium"?10:12;
-  const arr=Array(count).fill(other);arr[Math.floor(r()*count)]=target;
-  const distractors=shapes.filter(x=>x!==target).sort(()=>r()-.5).slice(0,3);
-  return {type:"observe",title:"observe",subtitle:"observeSub",icon:"◈",prompt:t("promptObserve"),visual:arr.join("   "),answer:target,options:[target,...distractors].sort(()=>r()-.5)};
+  const shapes=["●","◆","▲","■","⬟","✦","○","◇","△","□","★","⬢","♥","☀","☂","♣"];
+  const style=Math.floor(r()*5),majority=pick(shapes,r),minority=pick(shapes.filter(x=>x!==majority),r);
+  const count=difficulty==="easy"?8:difficulty==="medium"?11:14;
+  let arr=[],minorityCount=1;
+  if(style===0){minorityCount=1;arr=Array(count).fill(majority)}
+  else if(style===1){minorityCount=2;arr=Array(count).fill(majority)}
+  else if(style===2){minorityCount=3;arr=Array(count).fill(majority)}
+  else if(style===3){minorityCount=Math.max(1,Math.floor(count/4));arr=Array(count).fill(majority)}
+  else{minorityCount=1;arr=Array(count).fill(majority)}
+  const positions=new Set();
+  while(positions.size<minorityCount)positions.add(Math.floor(r()*count));
+  positions.forEach(index=>arr[index]=minority);
+  return {type:"observe",title:"observe",subtitle:"observeSub",icon:"◈",prompt:t("promptObserve"),visual:arr.join("   "),answer:minority,options:[minority,...shapes.filter(x=>x!==minority).sort(()=>r()-.5).slice(0,3)].sort(()=>r()-.5)};
  }
  const max=difficulty==="easy"?12:difficulty==="medium"?35:90;
- let a=2+Math.floor(r()*max),b=2+Math.floor(r()*max);
- const ops=difficulty==="easy"?["+","−"]:difficulty==="medium"?["+","−","×"]:["+","−","×"];
- const op=pick(ops,r);
- if(op==="−"&&b>a)[a,b]=[b,a];
- const answer=op==="+"?a+b:op==="−"?a-b:a*b;
- return {type:"speed",title:"speed",subtitle:"speedSub",icon:"×",prompt:t("promptSpeed"),visual:a+" "+op+" "+b+" = ?",answer:String(answer),options:optionsFor(answer,r,Math.max(6,Math.floor(answer*.16)))};
+ const style=Math.floor(r()*6);
+ let a=2+Math.floor(r()*max),b=2+Math.floor(r()*max),op="+",answer=0,visual="";
+ if(style===0){
+  op=pick(["+","−"],r);if(op==="−"&&b>a)[a,b]=[b,a];answer=op==="+"?a+b:a-b;visual=a+" "+op+" "+b+" = ?";
+ }else if(style===1){
+  op="×";a=2+Math.floor(r()*(difficulty==="easy"?8:difficulty==="medium"?18:35));b=2+Math.floor(r()*(difficulty==="easy"?8:difficulty==="medium"?18:35));answer=a*b;visual=a+" × "+b+" = ?";
+ }else if(style===2){
+  b=2+Math.floor(r()*(difficulty==="easy"?8:difficulty==="medium"?15:25));answer=2+Math.floor(r()*(difficulty==="easy"?10:difficulty==="medium"?30:60));a=b*answer;op="÷";visual=a+" ÷ "+b+" = ?";
+ }else if(style===3){
+  const x=2+Math.floor(r()*(difficulty==="easy"?8:difficulty==="medium"?15:25));
+  const y=1+Math.floor(r()*(difficulty==="easy"?6:difficulty==="medium"?12:20));
+  answer=x+y*2;visual=x+" + ("+y+" × 2) = ?";
+ }else if(style===4){
+  const x=2+Math.floor(r()*(difficulty==="easy"?8:difficulty==="medium"?15:25));
+  const y=1+Math.floor(r()*(difficulty==="easy"?6:difficulty==="medium"?12:20));
+  answer=(x+y)*2;visual="("+x+" + "+y+") × 2 = ?";
+ }else{
+  const x=2+Math.floor(r()*(difficulty==="easy"?8:difficulty==="medium"?15:25));
+  const y=1+Math.floor(r()*Math.min(difficulty==="easy"?6:difficulty==="medium"?12:20,x*x-1));
+  answer=x*x-y;visual=x+"² − "+y+" = ?";
+ }
+ return {type:"speed",title:"speed",subtitle:"speedSub",icon:"×",prompt:t("promptSpeed"),visual,answer:String(answer),options:optionsFor(answer,r,Math.max(7,Math.floor(Math.abs(answer)*.18)))};
 }
 const TYPES=["logic","observe","speed"];
-function randomDifficulty(){return pick(["easy","medium","hard"],Math.random)}
+function difficultiesForLevel(level){
+ if(level<=100){
+  const isHard=((level*37)%100)<20;
+  return isHard?["hard","hard","hard"]:[pick(["easy","medium"],Math.random),pick(["easy","medium"],Math.random),pick(["easy","medium"],Math.random)];
+ }
+ return [pick(["easy","medium","hard"],Math.random),pick(["easy","medium","hard"],Math.random),pick(["easy","medium","hard"],Math.random)];
+}
 function ensureRun(){
  const c=data.campaign;
  if(c.level>MAX_LEVEL)return false;
  if(!c.run||c.run.level!==c.level){
-  c.run={level:c.level,index:0,difficulties:[randomDifficulty(),randomDifficulty(),randomDifficulty()],seed:Date.now()+"-"+Math.random().toString(36).slice(2),answers:[]};
+  c.run={level:c.level,index:0,difficulties:difficultiesForLevel(c.level),seed:Date.now()+"-"+Math.random().toString(36).slice(2),answers:[]};
  }
  const run=c.run;
  run.answers=Array.isArray(run.answers)?run.answers:[];
- run.difficulties=Array.isArray(run.difficulties)&&run.difficulties.length===3?run.difficulties:[randomDifficulty(),randomDifficulty(),randomDifficulty()];
+ run.difficulties=Array.isArray(run.difficulties)&&run.difficulties.length===3?run.difficulties:difficultiesForLevel(c.level);
  run.index=Math.max(0,Math.min(2,Number.isInteger(run.index)?run.index:0));
  while(run.index<3&&run.answers[run.index])run.index++;
  save();
