@@ -349,7 +349,7 @@ function renderRankingRows(entries){
  entries.forEach(entry=>{
   const row=document.createElement("div");row.className="ranking-row"+(entry.is_me?" is-me":"");
   const rank=document.createElement("span");rank.className="ranking-position";rank.textContent=String(entry.position);
-  const avatar=document.createElement("span");avatar.className="ranking-avatar";avatar.textContent=AVATARS[entry.avatar]||AVATARS.man1;
+  const avatar=document.createElement("span");avatar.className="ranking-avatar";if(typeof entry.avatar_photo==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(entry.avatar_photo)&&entry.avatar_photo.length<=180000){const photo=document.createElement("img");photo.src=entry.avatar_photo;photo.alt="";avatar.appendChild(photo)}else{avatar.textContent=AVATARS[entry.avatar]||AVATARS.man1}
   const person=document.createElement("span");person.className="ranking-person";
   const name=document.createElement("strong");name.textContent=entry.display_name||"—";
   const detail=document.createElement("small");detail.textContent=(Number(entry.levels_completed)||0)+" "+rankingText("rankingLevels");
@@ -380,7 +380,7 @@ async function loadRanking(){
    $("rankingMeta").classList.add("hidden");$("rankingList").replaceChildren();
   }else{
    if(profile.name&&profile.name.trim()){
-    const profileUpdate=await client.rpc("dm_join_weekly_leaderboard",{p_display_name:profile.name.trim(),p_avatar:profile.avatar,p_starting_level:data.campaign.level});
+    const profileUpdate=await client.rpc("dm_join_weekly_leaderboard",{p_display_name:profile.name.trim(),p_avatar:profile.avatar,p_starting_level:data.campaign.level,p_avatar_photo:profile.photo||null});
     if(!profileUpdate.error&&profileUpdate.data)Object.assign(info,profileUpdate.data);
    }
    $("rankingStatus").textContent=rankingText("rankingJoined");
@@ -406,7 +406,7 @@ async function joinWeeklyRanking(){
  try{
   const client=await loadSupabaseClient();
   const result=await client.rpc("dm_join_weekly_leaderboard",{
-   p_display_name:profile.name.trim(),p_avatar:profile.avatar,p_starting_level:data.campaign.level
+   p_display_name:profile.name.trim(),p_avatar:profile.avatar,p_starting_level:data.campaign.level,p_avatar_photo:profile.photo||null
   });
   if(result.error)throw result.error;
   await loadRanking();
