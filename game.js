@@ -310,7 +310,64 @@ async function loadSupabaseClient(){
 function renderWalletBalance(){
  const node=$("homeWalletBalance");
  if(node){const balance=Math.max(0,Number(walletState.balance)||0);node.textContent=balance+" "+(balance===1?t("tokenOne"):t("tokenMany"));}
- renderLoginRewardProgress();
+ renderLoginRewardProgress();renderBonus();renderGameAids();
+}
+function renderBonus(){
+ const balance=Math.max(0,Number(walletState.balance)||0);
+ $("bonusWalletLabel").textContent=t("bonusWalletLabel");$("bonusWalletBalance").textContent=balance+" "+(balance===1?t("tokenOne"):t("tokenMany"));
+ $("bonusWalletStatus").textContent=!authUser?t("bonusStatusLogin"):!navigator.onLine?t("bonusStatusOffline"):t("bonusStatusConnected");
+ $("bonusIntro").textContent=t("bonusIntro");$("bonusAidsHeading").textContent=t("bonusAidsHeading");
+ $("bonusRevealTitle").textContent=t("bonusRevealTitle");$("bonusRevealDescription").textContent=t("bonusRevealDescription");$("bonusRemoveTitle").textContent=t("bonusRemoveTitle");$("bonusRemoveDescription").textContent=t("bonusRemoveDescription");
+ $("bonusHowTitle").textContent=t("bonusHowTitle");$("bonusDailyTitle").textContent=t("bonusDailyTitle");$("bonusDailyDescription").textContent=t("bonusDailyDescription");
+ $("bonusProgressTitle").textContent=t("bonusProgressTitle");$("bonusProgressDescription").textContent=t("bonusProgressDescription");$("bonusRankTitle").textContent=t("bonusRankTitle");$("bonusRankDescription").textContent=t("bonusRankDescription");
+ $("bonusUpcomingLabel").textContent=t("bonusUpcoming");$("bonusUpcomingRankLabel").textContent=t("bonusUpcoming");$("bonusSettingsBtn").textContent=t("bonusSettings");
+}
+async function refreshBonusWallet(){
+ if(!authUser){renderBonus();return}
+ try{const client=await loadSupabaseClient(),status=await client.rpc("dm_get_wallet_status");if(status.error)throw status.error;const info=status.data||{};walletState={balance:Number(info.balance)||0,streak:Number(info.streak)||0,last_login_date:info.last_login_date||null,timezone:info.timezone||null};renderWalletBalance()}
+ catch(error){$("bonusWalletStatus").textContent=t("bonusStatusOffline");console.warn("Daily Mind bonus wallet unavailable:",error&&error.message?error.message:error)}
+}
+function renderGameAids(){
+ const run=data.campaign.run,available=!!(run&&currentQuestion&&Number.isInteger(run.index)&&run.index>=0&&run.index<3),state=available&&run.aids&&run.aids[run.index]?run.aids[run.index]:{},answered=available&&!!run.answers[run.index],online=!!navigator.onLine;
+ const reveal=$("aidRevealBtn"),remove=$("aidRemoveBtn"),hint=$("gameAidsHint");if(!reveal||!remove||!hint)return;
+ reveal.disabled=!available||answered||!authUser||!online||walletBusy||!!state.reveal_answer||Number(walletState.balance)<12;
+ remove.disabled=!available||answered||!authUser||!online||walletBusy||!!state.remove_two_wrong||Number(walletState.balance)<8;
+ $("gameAidsTitle").textContent=t("gameAidsTitle");$("aidRevealLabel").textContent=t("aidRevealLabel");$("aidRemoveLabel").textContent=t("aidRemoveLabel");
+ hint.textContent=!authUser?t("boostNeedLogin"):!online?t("boostOffline"):walletBusy?t("boostBusy"):Number(walletState.balance)<8?t("boostInsufficient").replace("{cost}","8"):t("gameAidsHint");
+ reveal.classList.toggle("is-used",!!state.reveal_answer);remove.classList.toggle("is-used",!!state.remove_two_wrong);
+}
+async function useBoost(kind){
+ const run=data.campaign.run,index=run&&run.index;
+ if(!authUser){$("feedback").textContent=t("boostNeedLogin");$("feedback").className="feedback bad";return}
+ if(!navigator.onLine){$("feedback").textContent=t("boostOffline");$("feedback").className="feedback bad";return}
+ if(!run||!currentQuestion||!Number.isInteger(index)||index<0||index>2||run.answers[index])return;
+ const cost=kind==="reveal_answer"?12:kind==="remove_two_wrong"?8:0;if(!cost)return;
+ run.aids=run.aids&&typeof run.aids==="object"?run.aids:{};
+ run.aids[index]=run.aids[index]&&typeof run.aids[index]==="object"?run.aids[index]:{};
+ if(run.aids[index][kind])return;
+ const button=kind==="reveal_answer"?$("aidRevealBtn"):$("aidRemoveBtn");button.disabled=true;
+ try{
+  const client=await loadSupabaseClient(),referenceKey=[run.seed,run.level,index,kind].join(":");
+  const response=await client.rpc("dm_use_boost",{p_boost:kind,p_reference_key:referenceKey});if(response.error)throw response.error;
+  const result=response.data||{};if(Number.isFinite(Number(result.balance)))walletState.balance=Math.max(0,Number(result.balance));
+  if(!result.used&&!result.already_used){if(result.reason==="insufficient_balance")throw new Error(t("boostInsufficient").replace("{cost}",String(cost)));throw new Error(result.message||"Transaction refused")}
+  if(kind==="reveal_answer"){
+   run.aids[index].reveal_answer=true;selected=currentQuestion.answer;
+   run.answers[index]={type:currentQuestion.type,difficulty:run.difficulties[index],good:false,points:0,selected:selected,assisted:"reveal_answer"};
+   document.querySelectorAll(".answer-option").forEach(option=>{option.disabled=true;if(option.dataset.answer===currentQuestion.answer)option.classList.add("correct")});
+   $("validateBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");$("nextBtn").textContent=t("continue");
+   $("feedback").textContent=t("boostRevealed");$("feedback").className="feedback";markActiveDay();save();
+  }else{
+   const wrong=[...document.querySelectorAll(".answer-option")].filter(option=>option.dataset.answer!==currentQuestion.answer).slice(0,2);
+   if(wrong.length!==2)throw new Error("Unable to identify two incorrect options");
+   const removedOptions=wrong.map(option=>option.dataset.answer);run.aids[index].remove_two_wrong=true;run.aids[index].removedOptions=removedOptions;
+   wrong.forEach(option=>{option.hidden=true});$("feedback").textContent=t("boostRemoved");$("feedback").className="feedback";save();
+  }
+  renderWalletBalance();
+ }catch(error){
+  const detail=error&&error.message?error.message:String(error),missing=/dm_use_boost|schema cache|function .* does not exist/i.test(detail);
+  $("feedback").textContent=missing?t("boostMigrationNeeded"):t("boostError")+detail;$("feedback").className="feedback bad";
+ }finally{renderGameAids();renderBonus()}
 }
 function renderLoginRewardProgress(){
  const title=$("loginRewardTitle"),dayLabel=$("loginRewardDay"),next=$("loginRewardNext"),track=$("loginRewardTrack");
@@ -520,6 +577,10 @@ async function submitWeeklyScore(level,points){
 Object.assign(I18N.fr,{loginRewardTitle:"Série de connexion",loginRewardDay:"Jour {day} / 7",loginRewardNext:"Prochaine connexion : {amount} {token}",loginRewardComplete:"Série complète ! Prochaine récompense : 1 jeton",loginRewardSignIn:"Connectez-vous pour suivre vos récompenses",walletLabel:"Cagnotte",tokenOne:"jeton",tokenMany:"jetons",dailyRewardTitle:"Votre récompense quotidienne",dailyRewardIntro:"Merci pour votre fidélité !",dailyRewardDay:"Jour {day} sur 7",dailyRewardBalance:"Votre cagnotte",dailyRewardClose:"Continuer"});
 Object.assign(I18N.en,{loginRewardTitle:"Login streak",loginRewardDay:"Day {day} / 7",loginRewardNext:"Next login: {amount} {token}",loginRewardComplete:"Streak complete! Next reward: 1 token",loginRewardSignIn:"Sign in to track your rewards",walletLabel:"Wallet",tokenOne:"token",tokenMany:"tokens",dailyRewardTitle:"Your daily reward",dailyRewardIntro:"Thanks for coming back!",dailyRewardDay:"Day {day} of 7",dailyRewardBalance:"Your wallet",dailyRewardClose:"Continue"});
 Object.assign(I18N.de,{loginRewardTitle:"Anmeldeserie",loginRewardDay:"Tag {day} / 7",loginRewardNext:"Nächste Anmeldung: {amount} {token}",loginRewardComplete:"Serie abgeschlossen! Nächste Belohnung: 1 Jeton",loginRewardSignIn:"Melde dich an, um deine Belohnungen zu verfolgen",walletLabel:"Guthaben",tokenOne:"Jeton",tokenMany:"Jetons",dailyRewardTitle:"Deine tägliche Belohnung",dailyRewardIntro:"Schön, dass du wieder da bist!",dailyRewardDay:"Tag {day} von 7",dailyRewardBalance:"Dein Guthaben",dailyRewardClose:"Weiter"});
+Object.assign(I18N.fr,{bonusIntro:"Les aides s’utilisent pendant une épreuve. Les jetons sont débités uniquement au moment de leur utilisation.",bonusWalletLabel:"Votre cagnotte",bonusStatusConnected:"Compte connecté",bonusStatusLogin:"Connectez-vous pour utiliser les aides.",bonusStatusOffline:"Connexion Internet indisponible.",bonusAidsHeading:"Aides disponibles",bonusRevealTitle:"Donner la bonne réponse",bonusRevealDescription:"Affiche la bonne réponse et valide l’épreuve sans attribuer de points.",bonusRemoveTitle:"Retirer deux mauvaises réponses",bonusRemoveDescription:"Élimine deux propositions incorrectes. Une bonne réponse conserve ses points habituels.",bonusHowTitle:"Obtenir des jetons",bonusDailyTitle:"Connexion quotidienne",bonusDailyDescription:"1, 2, 3, 4, 5, 7 puis 10 jetons sur sept jours consécutifs.",bonusProgressTitle:"Paliers de progression",bonusProgressDescription:"Les récompenses par paliers de points cumulés seront activées dans une prochaine étape.",bonusRankTitle:"Classement hebdomadaire",bonusRankDescription:"Les récompenses du classement seront versées après activation du service dédié.",bonusUpcoming:"À venir",bonusSettings:"Ouvrir les paramètres du compte",gameAidsTitle:"Aides disponibles",gameAidsHint:"Débit uniquement à l’utilisation",aidRevealLabel:"Bonne réponse",aidRemoveLabel:"Retirer 2 erreurs",boostNeedLogin:"Connectez-vous à votre compte pour utiliser cette aide.",boostOffline:"Une connexion Internet est nécessaire pour utiliser une aide.",boostInsufficient:"Solde insuffisant : {cost} jetons nécessaires.",boostRevealed:"Bonne réponse révélée. Cette épreuve ne rapporte aucun point.",boostRemoved:"Deux mauvaises réponses ont été retirées.",boostError:"Impossible d’utiliser cette aide : ",boostMigrationNeeded:"Le service des aides doit encore être activé dans Supabase. Exécutez le script supabase-boosts.sql.",boostBusy:"Transaction en cours…"});
+Object.assign(I18N.en,{bonusIntro:"Use an assist during a challenge. Tokens are charged only when the assist is activated.",bonusWalletLabel:"Your wallet",bonusStatusConnected:"Account connected",bonusStatusLogin:"Sign in to use assists.",bonusStatusOffline:"Internet connection unavailable.",bonusAidsHeading:"Available assists",bonusRevealTitle:"Reveal the correct answer",bonusRevealDescription:"Shows the correct answer and completes the challenge without awarding points.",bonusRemoveTitle:"Remove two wrong answers",bonusRemoveDescription:"Removes two incorrect choices. A correct answer still earns its usual points.",bonusHowTitle:"Earn tokens",bonusDailyTitle:"Daily login",bonusDailyDescription:"1, 2, 3, 4, 5, 7 then 10 tokens over seven consecutive days.",bonusProgressTitle:"Progress milestones",bonusProgressDescription:"Rewards for cumulative point milestones will be enabled in a later step.",bonusRankTitle:"Weekly leaderboard",bonusRankDescription:"Leaderboard rewards will be paid once the dedicated service is enabled.",bonusUpcoming:"Coming soon",bonusSettings:"Open account settings",gameAidsTitle:"Available assists",gameAidsHint:"Charged only when used",aidRevealLabel:"Reveal answer",aidRemoveLabel:"Remove 2 wrong",boostNeedLogin:"Sign in to your account to use this assist.",boostOffline:"An Internet connection is required to use an assist.",boostInsufficient:"Insufficient balance: {cost} tokens required.",boostRevealed:"Correct answer revealed. This challenge awards no points.",boostRemoved:"Two incorrect answers have been removed.",boostError:"Could not use this assist: ",boostMigrationNeeded:"The assist service must still be enabled in Supabase. Run supabase-boosts.sql.",boostBusy:"Transaction in progress…"});
+Object.assign(I18N.de,{bonusIntro:"Verwende eine Hilfe während einer Aufgabe. Jetons werden nur bei der Aktivierung abgezogen.",bonusWalletLabel:"Dein Guthaben",bonusStatusConnected:"Konto verbunden",bonusStatusLogin:"Melde dich an, um Hilfen zu nutzen.",bonusStatusOffline:"Keine Internetverbindung.",bonusAidsHeading:"Verfügbare Hilfen",bonusRevealTitle:"Richtige Antwort anzeigen",bonusRevealDescription:"Zeigt die richtige Antwort und schließt die Aufgabe ohne Punkte ab.",bonusRemoveTitle:"Zwei falsche Antworten entfernen",bonusRemoveDescription:"Entfernt zwei falsche Auswahlmöglichkeiten. Eine richtige Antwort bringt weiterhin die üblichen Punkte.",bonusHowTitle:"Jetons erhalten",bonusDailyTitle:"Tägliche Anmeldung",bonusDailyDescription:"1, 2, 3, 4, 5, 7 und 10 Jetons über sieben aufeinanderfolgende Tage.",bonusProgressTitle:"Fortschrittsstufen",bonusProgressDescription:"Belohnungen für kumulierte Punkte-Meilensteine werden später aktiviert.",bonusRankTitle:"Wöchentliche Rangliste",bonusRankDescription:"Ranglistenbelohnungen werden nach Aktivierung des entsprechenden Dienstes ausgezahlt.",bonusUpcoming:"Demnächst",bonusSettings:"Kontoeinstellungen öffnen",gameAidsTitle:"Verfügbare Hilfen",gameAidsHint:"Abzug nur bei Nutzung",aidRevealLabel:"Antwort anzeigen",aidRemoveLabel:"2 Fehler entfernen",boostNeedLogin:"Melde dich an, um diese Hilfe zu nutzen.",boostOffline:"Für eine Hilfe ist eine Internetverbindung erforderlich.",boostInsufficient:"Nicht genügend Guthaben: {cost} Jetons erforderlich.",boostRevealed:"Richtige Antwort angezeigt. Für diese Aufgabe gibt es keine Punkte.",boostRemoved:"Zwei falsche Antworten wurden entfernt.",boostError:"Diese Hilfe konnte nicht verwendet werden: ",boostMigrationNeeded:"Der Hilfedienst muss noch in Supabase aktiviert werden. Führe supabase-boosts.sql aus.",boostBusy:"Transaktion läuft…"});
+Object.assign(I18N.es,{bonusIntro:"Utiliza una ayuda durante una prueba. Las fichas solo se descuentan cuando se activa.",bonusWalletLabel:"Tu saldo",bonusStatusConnected:"Cuenta conectada",bonusStatusLogin:"Inicia sesión para utilizar las ayudas.",bonusStatusOffline:"No hay conexión a Internet.",bonusAidsHeading:"Ayudas disponibles",bonusRevealTitle:"Revelar la respuesta correcta",bonusRevealDescription:"Muestra la respuesta correcta y completa la prueba sin conceder puntos.",bonusRemoveTitle:"Eliminar dos respuestas incorrectas",bonusRemoveDescription:"Elimina dos opciones incorrectas. Una respuesta correcta sigue otorgando sus puntos habituales.",bonusHowTitle:"Conseguir fichas",bonusDailyTitle:"Conexión diaria",bonusDailyDescription:"1, 2, 3, 4, 5, 7 y luego 10 fichas durante siete días consecutivos.",bonusProgressTitle:"Hitos de progreso",bonusProgressDescription:"Las recompensas por hitos de puntos acumulados se activarán en una próxima etapa.",bonusRankTitle:"Clasificación semanal",bonusRankDescription:"Los premios de clasificación se abonarán cuando se active el servicio correspondiente.",bonusUpcoming:"Próximamente",bonusSettings:"Abrir los ajustes de la cuenta",gameAidsTitle:"Ayudas disponibles",gameAidsHint:"Solo se cobra al utilizar",aidRevealLabel:"Revelar respuesta",aidRemoveLabel:"Eliminar 2 errores",boostNeedLogin:"Inicia sesión en tu cuenta para utilizar esta ayuda.",boostOffline:"Se necesita conexión a Internet para utilizar una ayuda.",boostInsufficient:"Saldo insuficiente: se necesitan {cost} fichas.",boostRevealed:"Respuesta correcta revelada. Esta prueba no otorga puntos.",boostRemoved:"Se han eliminado dos respuestas incorrectas.",boostError:"No se pudo utilizar esta ayuda: ",boostMigrationNeeded:"El servicio de ayudas aún debe activarse en Supabase. Ejecuta supabase-boosts.sql.",boostBusy:"Transacción en curso…"});
 Object.assign(I18N.es,{loginRewardTitle:"Racha de conexión",loginRewardDay:"Día {day} / 7",loginRewardNext:"Próxima conexión: {amount} {token}",loginRewardComplete:"¡Racha completada! Próxima recompensa: 1 ficha",loginRewardSignIn:"Inicia sesión para seguir tus recompensas",walletLabel:"Monedero",tokenOne:"ficha",tokenMany:"fichas",dailyRewardTitle:"Tu recompensa diaria",dailyRewardIntro:"¡Gracias por volver!",dailyRewardDay:"Día {day} de 7",dailyRewardBalance:"Tu monedero",dailyRewardClose:"Continuar"});
 
 const LOCALES={fr:"fr-FR",en:"en-US",de:"de-DE",es:"es-ES"};
@@ -714,7 +775,7 @@ function ensureRun(){
 }
 function show(name){
  screen=name;
- if(name==="settings")initializeAuth();if(name==="ranking")loadRanking();
+ if(name==="settings")initializeAuth();if(name==="ranking")loadRanking();if(name==="bonus"){renderBonus();refreshBonusWallet()}
  ["homeScreen","gameScreen","resultScreen","statsScreen","settingsScreen","rankingScreen","bonusScreen"].forEach(id=>$(id).classList.toggle("hidden",id!==name+"Screen"));
  $("homeNav").classList.toggle("active",name==="home");$("statsNav").classList.toggle("active",name==="stats");$("rankingNav").classList.toggle("active",name==="ranking");$("bonusNav").classList.toggle("active",name==="bonus");$("settingsNav").classList.toggle("active",name==="settings");
 }
@@ -804,6 +865,8 @@ function startQuestion(){
  $("feedback").textContent="";$("feedback").className="feedback";
  $("validateBtn").classList.remove("hidden");$("nextBtn").classList.add("hidden");$("validateBtn").disabled=true;
  $("answerArea").innerHTML=q.options.map(o=>'<button class="answer-option" data-answer="'+String(o).replace(/"/g,"&quot;")+'">'+o+'</button>').join("");
+ const aidState=run.aids&&run.aids[index]?run.aids[index]:{};
+ if(Array.isArray(aidState.removedOptions))document.querySelectorAll(".answer-option").forEach(option=>{if(aidState.removedOptions.includes(option.dataset.answer))option.hidden=true});
  document.querySelectorAll(".answer-option").forEach(b=>b.addEventListener("click",()=>{
   if(!$("nextBtn").classList.contains("hidden"))return;
   selected=b.dataset.answer;document.querySelectorAll(".answer-option").forEach(x=>x.classList.toggle("selected",x===b));$("validateBtn").disabled=false;
@@ -812,10 +875,11 @@ function startQuestion(){
  if(saved&&saved.selected!==undefined){
   selected=saved.selected;
   document.querySelectorAll(".answer-option").forEach(b=>{b.disabled=true;if(b.dataset.answer===q.answer)b.classList.add("correct");else if(b.dataset.answer===saved.selected)b.classList.add("wrong")});
-  $("feedback").textContent=saved.good?t("correct")+" +"+saved.points+" "+t("pts"):wrongFeedback(q);
-  $("feedback").className="feedback "+(saved.good?"good":"bad");
+  $("feedback").textContent=saved.assisted==="reveal_answer"?t("boostRevealed"):saved.good?t("correct")+" +"+saved.points+" "+t("pts"):wrongFeedback(q);
+  $("feedback").className="feedback "+(saved.good?"good":saved.assisted==="reveal_answer"?"":"bad");
   $("validateBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");$("nextBtn").textContent=t("continue");
  }
+ renderGameAids();
 }
 function validate(){
  refreshDateState();
@@ -836,7 +900,7 @@ function validate(){
  $("feedback").textContent=good?t("correct")+" +"+points+" "+t("pts"):wrongFeedback(currentQuestion);
  $("feedback").className="feedback "+(good?"good":"bad");
  $("validateBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");
- $("nextBtn").textContent=t("continue");
+ $("nextBtn").textContent=t("continue");renderGameAids();
 }
 function completeLevel(){
  const c=data.campaign,run=c.run;
@@ -876,7 +940,7 @@ function applyLanguage(){
  $("tagline").textContent=t("tag");$("todayLabel").textContent=t("today");$("welcomeTitle").innerHTML=t("welcome");$("welcomeText").textContent=t("intro");
  $("progressLabel").textContent=t("progress");$("scoreLabel").textContent=t("score");$("streakLabel").textContent=t("streak");$("streakCaption").textContent=t("days");
  $("bestLabel").textContent=t("best");$("bestCaption").textContent=t("alltime");
- $("navHome").textContent=t("home");renderProfile();$("navStats").textContent=t("stats");$("navRanking").textContent=t("ranking");$("navBonus").textContent=t("bonusTab");$("navSettings").textContent=t("settings");$("settingsEyebrow").textContent=t("settingsEyebrow");$("settingsTitle").textContent=t("settings");$("accountIntro").textContent=t("accountIntro");renderAuthUI();renderRankingLabels();$("bonusEyebrow").textContent=t("bonusEyebrow");$("bonusTitle").textContent=t("bonusTitle");$("bonusComingTitle").textContent=t("bonusComingTitle");$("bonusIntro").textContent=t("bonusIntro");$("settingsGeneralTitle").textContent=t("settingsGeneralTitle");$("settingsGeneralText").textContent=t("settingsGeneralText");$("rulesTitle").textContent=t("rulesTitle");$("rulesContent").innerHTML=t("rulesContent");$("legalTitle").textContent=t("legalTitle");$("legalText").textContent=t("legalText");$("backText").textContent=t("back");
+ $("navHome").textContent=t("home");renderProfile();$("navStats").textContent=t("stats");$("navRanking").textContent=t("ranking");$("navBonus").textContent=t("bonusTab");$("navSettings").textContent=t("settings");$("settingsEyebrow").textContent=t("settingsEyebrow");$("settingsTitle").textContent=t("settings");$("accountIntro").textContent=t("accountIntro");renderAuthUI();renderRankingLabels();$("bonusEyebrow").textContent=t("bonusEyebrow");$("bonusTitle").textContent=t("bonusTitle");renderBonus();renderGameAids();$("settingsGeneralTitle").textContent=t("settingsGeneralTitle");$("settingsGeneralText").textContent=t("settingsGeneralText");$("rulesTitle").textContent=t("rulesTitle");$("rulesContent").innerHTML=t("rulesContent");$("legalTitle").textContent=t("legalTitle");$("legalText").textContent=t("legalText");$("backText").textContent=t("back");
  $("validateBtn").textContent=t("validate");$("resultEyebrow").textContent=t("levelDone");$("pointsWord").textContent=t("points");
  $("resultHomeBtn").textContent=data.campaign.level>MAX_LEVEL?t("resultHome"):t("nextLevel");
  $("statsBackText").textContent=t("back");$("statsEyebrow").textContent=t("journey");$("statsTitle").textContent=t("statsTitle");
@@ -890,6 +954,8 @@ $("dailyRewardModal").addEventListener("click",e=>{if(e.target===$("dailyRewardM
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dailyRewardModal").classList.contains("hidden"))closeDailyReward()});
 $("brandHome").addEventListener("click",e=>{e.preventDefault();renderHome();show("home")});
 $("validateBtn").addEventListener("click",validate);$("nextBtn").addEventListener("click",next);
+$("aidRevealBtn").addEventListener("click",()=>useBoost("reveal_answer"));$("aidRemoveBtn").addEventListener("click",()=>useBoost("remove_two_wrong"));
+$("bonusSettingsBtn").addEventListener("click",()=>show("settings"));
 $("backBtn").addEventListener("click",()=>{renderHome();show("home")});
 $("resultHomeBtn").addEventListener("click",()=>{if(data.campaign.level<=MAX_LEVEL){beginLevel()}else{renderHome();show("home")}});
 $("homeNav").addEventListener("click",()=>{renderHome();show("home")});
@@ -969,7 +1035,8 @@ $("importBtn").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(({fr:"Remplacer la progression et le profil actuels par cette sauvegarde ?",en:"Replace current progress and profile with this backup?",de:"Den aktuellen Fortschritt und das Profil durch diese Sicherung ersetzen?",es:"¿Sustituir el progreso y el perfil actuales por esta copia?"})[lang])){data=normalizeImportedData(backup.data);save();if(backup.profile&&typeof backup.profile==="object"){profile={name:typeof backup.profile.name==="string"?backup.profile.name.slice(0,20):"",avatar:AVATARS[backup.profile.avatar]?backup.profile.avatar:"man1",photo:typeof backup.profile.photo==="string"&&backup.profile.photo.startsWith("data:image/")?backup.profile.photo:""};persistProfile();renderProfile()}renderHome();renderStats();if(screen==="ranking")loadRanking();alert(({fr:"Progression et profil restaurés.",en:"Progress and profile restored.",de:"Fortschritt und Profil wiederhergestellt.",es:"Progreso y perfil restaurados."})[lang])}}catch(err){alert(({fr:"Fichier de sauvegarde invalide.",en:"Invalid backup file.",de:"Ungültige Sicherungsdatei.",es:"Archivo de copia de seguridad no válido."})[lang])}finally{$("importFile").value=""}};reader.readAsText(file)});
 applyLanguage();show("home");initializeAuth();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(refreshDateState()){renderHome();renderStats()}if(authUser&&screen==="settings")checkAccountSync()}});
-window.addEventListener("online",()=>{if(authUser&&screen==="settings")checkAccountSync()});
+window.addEventListener("online",()=>{renderBonus();renderGameAids();if(authUser&&screen==="settings")checkAccountSync()});
+window.addEventListener("offline",()=>{renderBonus();renderGameAids()});
 window.addEventListener("focus",()=>{if(refreshDateState()){renderHome();renderStats()}});
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
 let deferredPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").classList.remove("hidden")});
