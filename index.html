@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111c32">
   <meta name="description" content="DAILY MIND — un parcours de 1 000 niveaux de réflexion.">
-  <link rel="manifest" href="manifest.json?v=13">
+  <link rel="manifest" href="manifest.json?v=14">
   <link rel="icon" href="icons/bulb.svg?v=6">
   <link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <title>DAILY MIND</title>
 </head>
 <body>
@@ -98,13 +98,27 @@
         <input id="importFile" type="file" accept="application/json,.json" hidden>
         <button class="text-btn" id="resetBtn">Réinitialiser mes données</button>
       </section>
+      <section id="accountScreen" class="screen hidden">
+        <div class="eyebrow" id="accountEyebrow">ESPACE PERSONNEL</div>
+        <h1 id="accountTitle">Compte</h1>
+        <div class="card account-card"><div class="account-avatar-placeholder" aria-hidden="true">👤</div><div><h2 id="accountWelcome">Votre profil</h2><p id="accountIntro">Créez votre profil pour personnaliser votre expérience.</p></div></div>
+        <div class="card account-card"><h2 id="accountLocalTitle">Profil sur cet appareil</h2><p id="accountLocalText">La création du pseudo et le choix de l’avatar seront disponibles dans la prochaine étape.</p></div>
+        <div class="card account-card"><h2 id="accountConnectTitle">Connexion</h2><p id="accountConnectText">Les connexions Google, Facebook et e-mail seront préparées après la mise en place du profil.</p></div>
+      </section>
+      <section id="settingsScreen" class="screen hidden">
+        <div class="eyebrow" id="settingsEyebrow">APPLICATION</div><h1 id="settingsTitle">Paramètres</h1>
+        <div class="card account-card"><h2 id="settingsGeneralTitle">Préférences générales</h2><p id="settingsGeneralText">Les paramètres de l’application seront regroupés ici.</p></div>
+        <div class="card account-card"><h2 id="legalTitle">Informations légales</h2><p id="legalText">Les mentions légales seront intégrées dans cet espace.</p></div>
+      </section>
     </main>
     <nav class="bottom-nav">
       <button class="nav-item active" id="homeNav"><span>⌂</span><small id="navHome">Jeu</small></button>
       <button class="nav-item" id="statsNav"><span>▤</span><small id="navStats">Statistiques</small></button>
+      <button class="nav-item" id="accountNav"><span>♙</span><small id="navAccount">Compte</small></button>
+      <button class="nav-item" id="settingsNav"><span>⚙</span><small id="navSettings">Paramètres</small></button>
     </nav>
     <footer><span>DAILY MIND</span><span>THINK A LITTLE EVERY DAY</span></footer>
   </div>
-  <script src="game.js?v=13"></script>
+  <script src="game.js?v=14"></script>
 </body>
 </html>
