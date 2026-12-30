@@ -15,3 +15,25 @@
 .account-card h2{font:700 15px Manrope;color:var(--navy);margin:0 0 5px}
 .account-card p{font-size:12px;line-height:1.5;color:#858d9a;margin:0}
 .account-avatar-placeholder{width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:grid;place-items:center;background:#eee8da;font-size:25px}
+
+/* Version 15 — profil local */
+.profile-card{background:#fff;border:1px solid rgba(17,28,50,.06);border-radius:19px;box-shadow:var(--shadow);padding:18px;margin:12px 0}
+.profile-heading{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.profile-avatar-preview{width:66px;height:66px;flex:0 0 66px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#eee8da;border:2px solid #e5dcc8;font-size:34px}
+.profile-avatar-preview img{width:100%;height:100%;object-fit:cover}
+.profile-heading-copy h2,.profile-section-title{font:700 15px Manrope;color:var(--navy);margin:0 0 5px}
+.profile-heading-copy p,.profile-photo-hint{font-size:11px;line-height:1.5;color:#858d9a;margin:0}
+.profile-field-label{display:block;font-size:11px;font-weight:700;color:#596273;margin-bottom:7px}
+.profile-name-input{width:100%;height:46px;border:1px solid var(--line);border-radius:11px;padding:0 12px;background:#faf9f6;color:var(--navy);font:500 13px 'DM Sans',system-ui,sans-serif}
+.profile-name-input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.profile-save-btn{margin-top:9px;padding:13px}
+.profile-divider{height:1px;background:#efede7;margin:19px 0}
+.profile-section-title{margin-bottom:12px}
+.avatar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.avatar-option{height:72px;border:1px solid #ece9e1;border-radius:13px;background:#faf9f6;display:grid;place-items:center}
+.avatar-option span{font-size:31px}
+.avatar-option.active{border:2px solid var(--gold);background:#f7f1e4}
+.profile-photo-btn{margin:0 auto 9px;color:#92733a}
+.profile-photo-hint{text-align:center}
+.profile-status{min-height:17px;margin:9px 0 0;text-align:center;font-size:11px;color:var(--green)}
+.profile-status.error{color:var(--red)}
