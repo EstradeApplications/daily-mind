@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json?v=21">
   <link rel="icon" href="icons/bulb.svg?v=6">
   <link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
-  <link rel="stylesheet" href="style.css?v=23">
+  <link rel="stylesheet" href="style.css?v=24">
   <title>DAILY MIND</title>
 </head>
 <body>
@@ -147,7 +147,7 @@
           <label class="profile-field-label" for="authEmail" id="authEmailLabel">Adresse e-mail</label>
           <input id="authEmail" class="profile-name-input" type="email" maxlength="254" autocomplete="email" placeholder="nom@exemple.fr">
           <label class="profile-field-label auth-password-label" for="authPassword" id="authPasswordLabel">Mot de passe</label>
-          <input id="authPassword" class="profile-name-input" type="password" minlength="8" autocomplete="current-password" placeholder="••••••••">
+          <div class="password-input-wrap"><input id="authPassword" class="profile-name-input" type="password" minlength="8" autocomplete="current-password" placeholder="••••••••"><button type="button" class="password-toggle" id="authPasswordToggle" aria-label="Afficher le mot de passe" title="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></div>
           <button type="button" class="primary-btn auth-action-btn" id="authSignInBtn">Se connecter</button>
           <button type="button" class="text-btn auth-secondary-btn" id="authSignUpBtn">Créer un compte</button>
           <button type="button" class="text-btn auth-secondary-btn hidden" id="authSignOutBtn">Se déconnecter</button>
@@ -176,6 +176,6 @@
     </nav>
     <footer><span>DAILY MIND</span><span>THINK A LITTLE EVERY DAY</span></footer>
   </div>
-  <script src="game.js?v=27"></script>
+  <script src="game.js?v=28"></script>
 </body>
 </html>
