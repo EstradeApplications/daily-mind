@@ -1,94 +1,220 @@
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
-const today = new Date();
-const dateKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
 const STORE = "dailyMind_v1";
-let data = loadData(), lang = localStorage.getItem("dm_lang") || "fr";
-let screen = "home", selected = null, current = null, mode = "daily", answers = [], practiceCount = 0, dailyAttempt = 0, progressionSessionScore = 0;
+const today = new Date();
+const dateKey = today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+const MAX_LEVEL = 1000;
 const I18N = {
- fr:{tag:"Le défi cérébral quotidien",today:"DÉFI DU JOUR",welcome:"Trois défis.<br><em>Un esprit affûté.</em>",intro:"Quelques minutes pour faire travailler tes neurones.",progress:"PROGRESSION DU JOUR",score:"SCORE",practice:"POUR S'ENTRAÎNER",practiceTitle:"Parcours permanent",unlimited:"Sans limite",practiceName:"Continuer ma progression",practiceDesc:"Enchaîne les épreuves sans limite, cumule des points et fais progresser ton niveau.",streak:"SÉRIE",days:"jours consécutifs",best:"MEILLEUR SCORE",alltime:"tous les temps",home:"Accueil",stats:"Statistiques",back:"Accueil",daily:"DÉFI DU JOUR",practiceMode:"PROGRESSION",easy:"FACILE",medium:"INTERMÉDIAIRE",hard:"DIFFICILE",logic:"Logique",logicSub:"Trouve la suite.",observe:"Observation",observeSub:"Repère l'intrus.",speed:"Calcul mental",speedSub:"Fais le bon calcul.",question:"ÉPREUVE",of:"SUR",time:"À TON RYTHME",validate:"Valider ma réponse",continue:"Continuer",choose:"Choisis une réponse pour continuer.",correct:"Bonne réponse !",wrong:"Pas tout à fait. La bonne réponse est ",foot:"Pas de pression : réfléchis à ton rythme.",done:"DÉFI TERMINÉ",great:"Bien joué !",completed:"Tu as terminé les trois épreuves du jour.",points:"POINTS",resultHome:"Retour à l'accueil",journey:"TON PARCOURS",statsTitle:"Statistiques",played:"JOURS JOUÉS",total:"POINTS CUMULÉS",bestDay:"MEILLEUR JOUR",streakNow:"SÉRIE ACTUELLE",history:"Historique récent",empty:"Tes résultats apparaîtront ici après ta première partie.",reset:"Réinitialiser mes données",confirm:"Effacer tous tes scores et ton historique ?",dailyDone:"Défi du jour terminé",play:"À FAIRE",finished:"TERMINÉ",start:"Commencer",gameNumber:"Partie",playDaily:"JOUER",levelLabel:"NIVEAU",sessionLabel:"SESSION",earned:"+",day:"Jour",pts:"pts",noData:"Aucune donnée",todayDone:"Tu as déjà terminé le défi du jour. Reviens demain !",practiceEnd:"Encore une partie ?",yes:"Oui, rejouer",no:"Retour à l'accueil"},
- en:{tag:"The daily brain challenge",today:"DAILY CHALLENGE",welcome:"Three challenges.<br><em>One sharper mind.</em>",intro:"A few minutes to give your brain a workout.",progress:"TODAY'S PROGRESS",score:"SCORE",practice:"PRACTICE",practiceTitle:"Endless progression",unlimited:"Unlimited",practiceName:"Continue my progress",practiceDesc:"Play without limits, earn points and advance through the levels.",streak:"STREAK",days:"days in a row",best:"BEST SCORE",alltime:"all time",home:"Home",stats:"Stats",back:"Home",daily:"DAILY CHALLENGE",practiceMode:"PROGRESSION",easy:"EASY",medium:"MEDIUM",hard:"HARD",logic:"Logic",logicSub:"Find the next number.",observe:"Observation",observeSub:"Spot the odd one out.",speed:"Mental maths",speedSub:"Solve the calculation.",question:"CHALLENGE",of:"OF",time:"NO RUSH",validate:"Check my answer",continue:"Continue",choose:"Choose an answer to continue.",correct:"Correct answer!",wrong:"Not quite. The answer is ",foot:"No pressure: take your time.",done:"CHALLENGE COMPLETE",great:"Well done!",completed:"You completed all three challenges today.",points:"POINTS",resultHome:"Back to home",journey:"YOUR JOURNEY",statsTitle:"Statistics",played:"DAYS PLAYED",total:"TOTAL POINTS",bestDay:"BEST DAY",streakNow:"CURRENT STREAK",history:"Recent history",empty:"Your results will appear here after your first game.",reset:"Reset my data",confirm:"Delete all your scores and history?",dailyDone:"Daily challenge completed",play:"TO DO",finished:"DONE",start:"Start",gameNumber:"Game",playDaily:"PLAY",levelLabel:"LEVEL",sessionLabel:"SESSION",earned:"+",day:"Day",pts:"pts",noData:"No data",todayDone:"You have already completed today's challenge. Come back tomorrow!",practiceEnd:"Another round?",yes:"Yes, play again",no:"Back to home"}
+ fr:{
+  tag:"Le jeu de réflexion",today:"VOTRE PARCOURS",welcome:"Un esprit affûté.<br><em>Un niveau après l'autre.</em>",intro:"Trois épreuves pour franchir chaque niveau.",progress:"PROGRESSION DU NIVEAU",score:"POINTS DU JOUR",streak:"SÉRIE QUOTIDIENNE",days:"jours consécutifs",best:"SCORE CUMULÉ",alltime:"depuis le début",home:"Jeu",stats:"Statistiques",back:"Retour",level:"NIVEAU",of:"SUR",logic:"Logique",logicSub:"Déduire la suite",observe:"Observation",observeSub:"Repérer l'intrus",speed:"Calcul mental",speedSub:"Résoudre le calcul",question:"ÉPREUVE",easy:"FACILE",medium:"INTERMÉDIAIRE",hard:"DIFFICILE",time:"À TON RYTHME",validate:"Valider ma réponse",continue:"Continuer",choose:"Choisis une réponse pour continuer.",correct:"Bonne réponse !",wrong:"Pas tout à fait. La bonne réponse est ",points:"POINTS",levelDone:"NIVEAU TERMINÉ",great:"Bien joué !",levelText:"Tu as franchi ce niveau. Le suivant est débloqué.",nextLevel:"NIVEAU SUIVANT",resultHome:"Retour au parcours",journey:"VOTRE PARCOURS",statsTitle:"Statistiques",played:"JOURS JOUÉS",total:"POINTS CUMULÉS",bestDay:"NIVEAU ACTUEL",currentStreak:"SÉRIE ACTUELLE",history:"Derniers niveaux terminés",empty:"Votre historique apparaîtra ici.",reset:"Réinitialiser mes données",confirm:"Effacer toute la progression et les scores ?",play:"JOUER",resume:"REPRENDRE",dailyBonus:"La série quotidienne est un bonus de motivation.",levelComplete:"1000 NIVEAUX TERMINÉS",campaignDone:"Félicitations ! Vous avez terminé le parcours initial.",bonus:"Bonus de niveau",dayLabel:"Aujourd'hui",pts:"pts"
+ },
+ en:{
+  tag:"The brain game",today:"YOUR JOURNEY",welcome:"A sharper mind.<br><em>One level at a time.</em>",intro:"Three challenges to complete each level.",progress:"LEVEL PROGRESS",score:"TODAY'S POINTS",streak:"DAILY STREAK",days:"days in a row",best:"TOTAL SCORE",alltime:"since the beginning",home:"Game",stats:"Statistics",back:"Back",level:"LEVEL",of:"OF",logic:"Logic",logicSub:"Find the pattern",observe:"Observation",observeSub:"Spot the odd one out",speed:"Mental maths",speedSub:"Solve the calculation",question:"CHALLENGE",easy:"EASY",medium:"INTERMEDIATE",hard:"HARD",time:"TAKE YOUR TIME",validate:"Check my answer",continue:"Continue",choose:"Choose an answer to continue.",correct:"Correct!",wrong:"Not quite. The answer is ",points:"POINTS",levelDone:"LEVEL COMPLETE",great:"Well done!",levelText:"You cleared this level. The next one is unlocked.",nextLevel:"NEXT LEVEL",resultHome:"Back to journey",journey:"YOUR JOURNEY",statsTitle:"Statistics",played:"DAYS PLAYED",total:"TOTAL POINTS",bestDay:"CURRENT LEVEL",currentStreak:"CURRENT STREAK",history:"Recently completed levels",empty:"Your history will appear here.",reset:"Reset my data",confirm:"Delete all progress and scores?",play:"PLAY",resume:"RESUME",dailyBonus:"Your daily streak is a motivational bonus.",levelComplete:"ALL 1,000 LEVELS COMPLETE",campaignDone:"Congratulations! You completed the initial journey.",bonus:"Level bonus",dayLabel:"Today",pts:"pts"
+ }
 };
-const t = k => I18N[lang][k] || k;
-function loadData(){try{const d=JSON.parse(localStorage.getItem(STORE))||{};d.days=d.days||{};d.practice=d.practice||0;d.progression=d.progression||{points:0,answered:0,correct:0,sessions:0,bestSession:0};d.activityDays=d.activityDays||{};return d}catch(e){return {days:{},practice:0,progression:{points:0,answered:0,correct:0,sessions:0,bestSession:0},activityDays:{}}}}
+let lang=localStorage.getItem("dm_lang")||"fr";
+const t=k=>I18N[lang][k]||k;
+function freshData(){return {days:{},practice:0,activityDays:{},campaign:{level:1,points:0,todayPoints:0,todayKey:dateKey,completedLevels:0,history:[],run:null}}}
+function loadData(){
+ try{
+  const d=JSON.parse(localStorage.getItem(STORE))||{};
+  d.days=d.days||{};d.activityDays=d.activityDays||{};
+  if(!d.campaign){
+   const oldDaily=Object.values(d.days).reduce((sum,day)=>sum+(Array.isArray(day.attempts)?day.attempts.reduce((n,a)=>n+(a.score||0),0):(day.score||0)),0);
+   d.campaign={level:1,points:oldDaily+((d.progression&&d.progression.points)||0),todayPoints:0,todayKey:dateKey,completedLevels:0,history:[],run:null};
+  }
+  const c=d.campaign;c.level=Math.max(1,Math.min(MAX_LEVEL+1,c.level||1));c.points=c.points||0;c.todayPoints=c.todayPoints||0;c.todayKey=c.todayKey||dateKey;c.completedLevels=c.completedLevels||0;c.history=c.history||[];c.run=c.run||null;
+  if(c.todayKey!==dateKey){c.todayKey=dateKey;c.todayPoints=0}
+  return d;
+ }catch(e){return freshData()}
+}
+let data=loadData();
+let screen="home",selected=null,currentQuestion=null;
 function save(){localStorage.setItem(STORE,JSON.stringify(data))}
 function dateObj(k){return new Date(k+"T12:00:00")}
 function dayDiff(a,b){return Math.round((dateObj(b)-dateObj(a))/86400000)}
-function markActiveDay(){data.activityDays[dateKey]=true;save()}
-function getStreak(){let keys=[...new Set([...Object.keys(data.activityDays),...Object.keys(data.days).filter(k=>data.days[k].completed)])].sort().reverse();if(!keys.length)return 0;let cursor=keys[0],n=1;if(dayDiff(cursor,dateKey)>1)return 0;for(let i=1;i<keys.length;i++){if(dayDiff(keys[i],cursor)===1){n++;cursor=keys[i]}else break}return n}
-function getAttempts(day){if(Array.isArray(day.attempts))return day.attempts;return day.completed?[{answers:day.answers||[],score:day.score||0,completed:true}]:[]}
-function getBest(){return Math.max(0,...Object.values(data.days).flatMap(x=>getAttempts(x).map(a=>a.score||0)),data.progression.bestSession||0)}
-function getProgressLevel(){return Math.floor((data.progression.correct||0)/5)+1}
-function getProgressDifficulty(){return getProgressLevel()===1?"easy":getProgressLevel()===2?"medium":"hard"}
-function dailyLevel(i){return i===0?"easy":i===1?"medium":"hard"}
-function seeded(seed){let x=0;for(let i=0;i<seed.length;i++)x=(x*31+seed.charCodeAt(i))>>>0;return ()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
-function makeQuestion(type,level,seed){
- const rand=seeded(seed+type+level), pick=a=>a[Math.floor(rand()*a.length)];
+function markActiveDay(){data.activityDays[dateKey]=true}
+function getStreak(){
+ const keys=Object.keys(data.activityDays).sort().reverse();
+ if(!keys.length)return 0;
+ let cursor=keys[0],n=1;
+ if(dayDiff(cursor,dateKey)>1)return 0;
+ for(let i=1;i<keys.length;i++){if(dayDiff(keys[i],cursor)===1){n++;cursor=keys[i]}else break}
+ return n;
+}
+function seeded(seed){let x=0;seed=String(seed);for(let i=0;i<seed.length;i++)x=(x*31+seed.charCodeAt(i))>>>0;return ()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
+function pick(a,r){return a[Math.floor(r()*a.length)]}
+function optionsFor(answer,r,spread){
+ const out=new Set([String(answer)]);
+ while(out.size<4){const delta=1+Math.floor(r()*spread);out.add(String(Math.max(0,Number(answer)+(r()>.5?delta:-delta))))}
+ return [...out].sort((a,b)=>Number(a)-Number(b));
+}
+function makeQuestion(type,difficulty,seed){
+ const r=seeded(seed+":"+type+":"+difficulty);
  if(type==="logic"){
-  const sets={easy:[[2,4,6,8,10],[3,6,9,12,15],[1,2,4,8,16],[5,10,15,20,25]],medium:[[2,5,10,17,26],[1,4,9,16,25],[3,6,12,24,48],[2,6,12,20,30]],hard:[[1,1,2,3,5,8],[2,3,5,8,13,21],[1,4,9,16,25,36],[2,3,5,7,11,13]]};
-  let s=pick(sets[level]),shown=s.slice(0,-1),ans=s[s.length-1],step=level==="easy"?2:level==="medium"?3:4;
-  if(level==="hard"&&s[0]===1&&s[1]===1)shown=s.slice(0,5);
-  let opts=new Set([ans]);while(opts.size<4){let delta=Math.ceil(rand()*step*3);opts.add(Math.max(1,ans+(rand()>.5?delta:-delta)))} 
-  return {type,title:"logic",subtitle:"logicSub",icon:"∑",prompt:lang==="fr"?"Quel nombre complète cette suite ?":"Which number completes this sequence?",visual:shown.join("   ·   ")+"   ·   ?",answer:String(ans),options:[...opts].sort((a,b)=>a-b).map(String)};
+  const pattern=Math.floor(r()*4);let seq=[],answer=0;
+  if(pattern===0){
+   const start=1+Math.floor(r()*25),step=1+Math.floor(r()*(difficulty==="easy"?5:difficulty==="medium"?11:19));
+   seq=Array.from({length:4},(_,i)=>start+i*step);answer=start+4*step;
+  }else if(pattern===1){
+   const offset=Math.floor(r()*9)-4,base=1+Math.floor(r()*5);
+   seq=Array.from({length:4},(_,i)=>(base+i)*(base+i)+offset);answer=(base+4)*(base+4)+offset;
+  }else if(pattern===2){
+   const base=pick([2,3],r),start=1+Math.floor(r()*4);
+   seq=Array.from({length:4},(_,i)=>start*Math.pow(base,i));answer=start*Math.pow(base,4);
+  }else{
+   let a=1+Math.floor(r()*5),b=a+1+Math.floor(r()*5);seq=[a,b];
+   while(seq.length<4)seq.push(seq[seq.length-1]+seq[seq.length-2]);
+   answer=seq[3]+seq[2];
+  }
+  const shown=seq.join("   ·   ")+"   ·   ?";
+  return {type:"logic",title:"logic",subtitle:"logicSub",icon:"∑",prompt:lang==="fr"?"Quel nombre complète cette suite ?":"Which number completes this sequence?",visual:shown,answer:String(answer),options:optionsFor(answer,r,Math.max(4,Math.floor(answer*.22)))};
  }
  if(type==="observe"){
-  const shapes=["●","◆","▲","■","⬟","✦"],target=pick(shapes),other=pick(shapes.filter(x=>x!==target)),arr=Array(8).fill(other);let pos=Math.floor(rand()*8);arr[pos]=target;
-  return {type,title:"observe",subtitle:"observeSub",icon:"◈",prompt:lang==="fr"?"Quel symbole est différent des autres ?":"Which symbol is different from the others?",visual:arr.join("   "),answer:target,options:[...new Set([target,...shapes.filter(x=>x!==target).sort(()=>rand()-.5).slice(0,3)])]};
+  const shapes=["●","◆","▲","■","⬟","✦","○","◇","△","□"];
+  const target=pick(shapes,r),other=pick(shapes.filter(x=>x!==target),r);
+  const count=difficulty==="easy"?8:difficulty==="medium"?10:12;
+  const arr=Array(count).fill(other);arr[Math.floor(r()*count)]=target;
+  const distractors=shapes.filter(x=>x!==target).sort(()=>r()-.5).slice(0,3);
+  return {type:"observe",title:"observe",subtitle:"observeSub",icon:"◈",prompt:lang==="fr"?"Quel symbole est différent des autres ?":"Which symbol is different from the others?",visual:arr.join("   "),answer:target,options:[target,...distractors].sort(()=>r()-.5)};
  }
- let a=Math.floor(rand()*(level==="easy"?9:level==="medium"?20:40))+2,b=Math.floor(rand()*(level==="easy"?9:level==="medium"?20:40))+2,op=level==="easy"?pick(["+","−"]):level==="medium"?pick(["+","−","×"]):pick(["−","×"]);
- let ans=op==="+"?a+b:op==="−"?Math.abs(a-b):a*b;if(op==="−"&&b>a)[a,b]=[b,a];
- let opts=new Set([ans]);while(opts.size<4)opts.add(Math.max(0,ans+Math.floor(rand()*13)-6));
- return {type,title:"speed",subtitle:"speedSub",icon:"×",prompt:lang==="fr"?"Combien font :":"What is:",visual:`${a} ${op} ${b} = ?`,answer:String(ans),options:[...opts].sort((x,y)=>x-y).map(String)};
+ const max=difficulty==="easy"?12:difficulty==="medium"?35:90;
+ let a=2+Math.floor(r()*max),b=2+Math.floor(r()*max);
+ const ops=difficulty==="easy"?["+","−"]:difficulty==="medium"?["+","−","×"]:["+","−","×"];
+ const op=pick(ops,r);
+ if(op==="−"&&b>a)[a,b]=[b,a];
+ const answer=op==="+"?a+b:op==="−"?a-b:a*b;
+ return {type:"speed",title:"speed",subtitle:"speedSub",icon:"×",prompt:lang==="fr"?"Combien font :":"What is:",visual:a+" "+op+" "+b+" = ?",answer:String(answer),options:optionsFor(answer,r,Math.max(6,Math.floor(answer*.16)))};
 }
-function dailyQuestions(attempt=0){return ["logic","observe","speed"].map((x,i)=>makeQuestion(x,dailyLevel(i),dateKey+"-attempt-"+attempt))}
-function getToday(){return data.days[dateKey]||{completed:false,answers:[],score:0,attempts:[]}}
-function show(name){screen=name;["homeScreen","gameScreen","resultScreen","statsScreen"].forEach(id=>$(id).classList.toggle("hidden",id!==name+"Screen"));$("homeNav").classList.toggle("active",name==="home");$("statsNav").classList.toggle("active",name==="stats");}
+const TYPES=["logic","observe","speed"];
+function randomDifficulty(){return pick(["easy","medium","hard"],Math.random)}
+function ensureRun(){
+ const c=data.campaign;
+ if(c.level>MAX_LEVEL)return false;
+ if(!c.run||c.run.level!==c.level){
+  c.run={level:c.level,index:0,difficulties:[randomDifficulty(),randomDifficulty(),randomDifficulty()],seed:Date.now()+"-"+Math.random().toString(36).slice(2),answers:[]};
+  save();
+ }
+ return true;
+}
+function show(name){
+ screen=name;
+ ["homeScreen","gameScreen","resultScreen","statsScreen"].forEach(id=>$(id).classList.toggle("hidden",id!==name+"Screen"));
+ $("homeNav").classList.toggle("active",name==="home");$("statsNav").classList.toggle("active",name==="stats");
+}
 function renderHome(){
- const d=getToday(),qs=dailyQuestions();$("dateText").textContent=new Intl.DateTimeFormat(lang==="fr"?"fr-FR":"en-US",{weekday:"long",day:"numeric",month:"long"}).format(today);
- $("progressValue").textContent=`${d.answers.length}/3`; $("todayScore").textContent=d.score||0;$("progressBar").style.width=(d.answers.length/3*100)+"%";
- $("challengeList").innerHTML=qs.map((q,i)=>{let done=!!d.answers[i];return `<div class="challenge-row ${done?"done":""}"><span class="challenge-symbol">${q.icon}</span><span class="challenge-info"><strong>${t(q.title)}</strong><small>${t(q.subtitle)}</small></span><span class="challenge-state">${done?"✓ "+t("finished"):t("play")}</span></div>`}).join("");
- $("streakValue").innerHTML=`${getStreak()} <span>🔥</span>`;$("bestValue").textContent=getBest();$("progressionTotal").textContent=`${data.progression.points||0} ${t("pts")} · ${t("levelLabel")} ${getProgressLevel()}`;
+ const c=data.campaign,run=c.run;
+ $("dateText").textContent=new Intl.DateTimeFormat(lang==="fr"?"fr-FR":"en-US",{weekday:"long",day:"numeric",month:"long"}).format(today);
+ $("progressValue").textContent=(run?run.answers.length:0)+"/3";
+ $("todayScore").textContent=c.todayPoints||0;
+ $("progressBar").style.width=((run?run.answers.length:0)/3*100)+"%";
+ $("challengeList").innerHTML=TYPES.map((type,i)=>{
+  const done=!!(run&&run.answers[i]);
+  return '<div class="challenge-row '+(done?"done":"")+'"><span class="challenge-symbol">'+(["∑","◈","×"][i])+'</span><span class="challenge-info"><strong>'+t(type)+'</strong><small>'+t(type+"Sub")+'</small></span><span class="challenge-state">'+(done?"✓ "+t("finished"):t("play"))+'</span></div>';
+ }).join("");
+ $("streakValue").innerHTML=getStreak()+' <span>🔥</span>';
+ $("bestValue").textContent=c.points.toLocaleString(lang==="fr"?"fr-FR":"en-US");
+ $("levelHeadline").textContent=c.level>MAX_LEVEL?t("levelComplete"):t("level")+" "+c.level+" / "+MAX_LEVEL;
+ $("levelProgressText").textContent=c.completedLevels+" / "+MAX_LEVEL;
+ $("levelProgressBar").style.width=(c.completedLevels/MAX_LEVEL*100)+"%";
+ $("dailyPlayBtn").textContent=run?t("resume"):t("play");
+ $("dailyPlayBtn").disabled=c.level>MAX_LEVEL;
+ $("streakBonusText").textContent=t("dailyBonus");
 }
 function renderStats(){
-  const keys=Object.keys(data.days).filter(k=>getAttempts(data.days[k]).length>0).sort().reverse();
-  const runs=keys.flatMap(k=>getAttempts(data.days[k]).map((a,i)=>({date:k,score:a.score||0,number:i+1}))).sort((a,b)=>a.date===b.date?b.number-a.number:b.date.localeCompare(a.date));
-  const activeDays=[...new Set([...Object.keys(data.activityDays||{}),...keys])];$("totalDays").textContent=activeDays.length;$("totalPoints").textContent=runs.reduce((s,a)=>s+a.score,0)+(data.progression.points||0);$("bestRun").textContent=getBest();$("currentStreak").textContent=getStreak();
-  $("historyList").innerHTML=runs.length?runs.slice(0,10).map(a=>`<div class="history-line"><span>${new Intl.DateTimeFormat(lang==="fr"?"fr-FR":"en-US",{day:"numeric",month:"short",year:"numeric"}).format(dateObj(a.date))} · ${t("gameNumber")} ${a.number}</span><strong>${a.score} ${t("pts")}</strong></div>`).join(""):`<div class="empty-history">${t("empty")}</div>`;
- }
-function begin(which){
- mode=which;answers=[];practiceCount=0;progressionSessionScore=0;if(mode==="practice")data.progression.sessions=(data.progression.sessions||0)+1;
- startQuestion(0);
+ const c=data.campaign,days=Object.keys(data.activityDays).length;
+ $("totalDays").textContent=days;
+ $("totalPoints").textContent=c.points.toLocaleString(lang==="fr"?"fr-FR":"en-US");
+ $("bestRun").textContent=c.level>MAX_LEVEL?MAX_LEVEL:Math.max(1,c.level);
+ $("currentStreak").textContent=getStreak();
+ $("historyList").innerHTML=c.history.length?c.history.slice(-10).reverse().map(x=>'<div class="history-line"><span>Niveau '+x.level+' · '+x.date+'</span><strong>'+x.score+' '+t("pts")+'</strong></div>').join(""):'<div class="empty-history">'+t("empty")+'</div>';
 }
-function startQuestion(index){
- selected=null;let q;
- if(mode==="daily")q=dailyQuestions(dailyAttempt)[index];else q=makeQuestion(["logic","observe","speed"][(data.progression.answered||0)%3],getProgressDifficulty(),dateKey+"progression"+(data.progression.answered||0)+"-"+Date.now());
- current={...q,index};show("game");$("gameModeLabel").textContent=t(mode==="daily"?"daily":"practiceMode");$("levelPill").textContent=t(mode==="daily"?dailyLevel(index):getProgressDifficulty());$("gameIcon").textContent=q.icon;$("gameTitle").textContent=t(q.title);$("gameSubtitle").textContent=t(q.subtitle);$("questionCounter").textContent=`${t("question")} ${mode==="daily"?index+1:((data.progression.answered||0)+1)} ${t("of")} ${mode==="daily"?3:"∞"}`;$("timerLabel").textContent=mode==="daily"?t("time"):`${t("sessionLabel")} : ${progressionSessionScore} ${t("pts")}`;$("questionText").textContent=q.prompt;$("questionVisual").textContent=q.visual;$("feedback").textContent="";$("feedback").className="feedback";$("validateBtn").classList.remove("hidden");$("nextBtn").classList.add("hidden");$("validateBtn").disabled=true;
- $("answerArea").innerHTML=q.options.map((o,i)=>`<button class="answer-option" data-answer="${String(o).replace(/"/g,"&quot;")}">${o}</button>`).join("");
- document.querySelectorAll(".answer-option").forEach(b=>b.addEventListener("click",()=>{if($("nextBtn").classList.contains("hidden")===false)return;selected=b.dataset.answer;document.querySelectorAll(".answer-option").forEach(x=>x.classList.toggle("selected",x===b));$("validateBtn").disabled=false}));
+function beginLevel(){
+ if(data.campaign.level>MAX_LEVEL){renderHome();show("home");return}
+ ensureRun();startQuestion();
+}
+function startQuestion(){
+ const run=data.campaign.run,index=run.index,type=TYPES[index],difficulty=run.difficulties[index];
+ selected=null;
+ const q=makeQuestion(type,difficulty,run.seed+"-"+run.level+"-"+index);
+ currentQuestion=q;
+ $("gameModeLabel").textContent=t("level")+" "+run.level+" / "+MAX_LEVEL;
+ $("levelPill").textContent=t(difficulty);
+ $("gameIcon").textContent=q.icon;$("gameTitle").textContent=t(q.title);$("gameSubtitle").textContent=t(q.subtitle);
+ $("questionCounter").textContent=t("question")+" "+(index+1)+" "+t("of")+" 3";
+ $("timerLabel").textContent=t("time");
+ $("questionText").textContent=q.prompt;$("questionVisual").textContent=q.visual;
+ $("feedback").textContent="";$("feedback").className="feedback";
+ $("validateBtn").classList.remove("hidden");$("nextBtn").classList.add("hidden");$("validateBtn").disabled=true;
+ $("answerArea").innerHTML=q.options.map(o=>'<button class="answer-option" data-answer="'+String(o).replace(/"/g,"&quot;")+'">'+o+'</button>').join("");
+ document.querySelectorAll(".answer-option").forEach(b=>b.addEventListener("click",()=>{
+  if(!$("nextBtn").classList.contains("hidden"))return;
+  selected=b.dataset.answer;document.querySelectorAll(".answer-option").forEach(x=>x.classList.toggle("selected",x===b));$("validateBtn").disabled=false;
+ }));
 }
 function validate(){
  if(selected===null){$("feedback").textContent=t("choose");return}
- const good=selected===current.answer;let points=good?100:0; if(good&&current.index===0&&mode==="daily")points+=25; if(good&&current.index===1&&mode==="daily")points+=40; if(good&&current.index===2&&mode==="daily")points+=10;
- markActiveDay();if(mode==="practice"){const reward=good?(getProgressLevel()===1?100:getProgressLevel()===2?150:200):0;points=reward;data.progression.answered=(data.progression.answered||0)+1;if(good){data.progression.correct=(data.progression.correct||0)+1;data.progression.points=(data.progression.points||0)+reward;progressionSessionScore+=reward;}data.progression.bestSession=Math.max(data.progression.bestSession||0,progressionSessionScore);markActiveDay();}answers.push({type:current.type,good,points});document.querySelectorAll(".answer-option").forEach(b=>{b.disabled=true;if(b.dataset.answer===current.answer)b.classList.add("correct");else if(b.dataset.answer===selected)b.classList.add("wrong")});
- $("feedback").textContent=good?(t("correct")+(mode==="practice"?` ${t("earned")}${points} ${t("pts")}`:"")):t("wrong")+current.answer;$("feedback").className="feedback "+(good?"good":"bad");if(mode==="practice"){$("timerLabel").textContent=`${t("sessionLabel")} : ${progressionSessionScore} ${t("pts")}`;save()}$("validateBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");$("nextBtn").textContent=t("continue");
+ const run=data.campaign.run,index=run.index,difficulty=run.difficulties[index];
+ const good=selected===currentQuestion.answer;
+ const points=good?(difficulty==="easy"?100:difficulty==="medium"?150:200):0;
+ run.answers[index]={type:currentQuestion.type,difficulty:difficulty,good:good,points:points};
+ data.campaign.points+=points;data.campaign.todayPoints+=points;
+ markActiveDay();save();
+ document.querySelectorAll(".answer-option").forEach(b=>{
+  b.disabled=true;
+  if(b.dataset.answer===currentQuestion.answer)b.classList.add("correct");
+  else if(b.dataset.answer===selected)b.classList.add("wrong");
+ });
+ $("feedback").textContent=good?t("correct")+" +"+points+" "+t("pts"):t("wrong")+currentQuestion.answer;
+ $("feedback").className="feedback "+(good?"good":"bad");
+ $("validateBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");
+ $("nextBtn").textContent=t("continue");
+}
+function completeLevel(){
+ const c=data.campaign,run=c.run;
+ const correct=run.answers.filter(x=>x.good).length;
+ const baseScore=run.answers.reduce((sum,x)=>sum+x.points,0);
+ const bonus=correct===3?50:0;
+ c.points+=bonus;c.todayPoints+=bonus;
+ c.completedLevels++;c.history.push({level:run.level,score:baseScore+bonus,date:dateKey,correct:correct});
+ c.history=c.history.slice(-100);
+ c.level++;c.run=null;save();
+ $("resultScore").textContent=baseScore+bonus;
+ $("resultDetails").innerHTML=run.answers.map((a,i)=>'<div class="result-line"><span>'+t(TYPES[i])+' · '+t(a.difficulty)+'</span><strong>'+(a.good?"✓ ":"")+a.points+' '+t("pts")+'</strong></div>').join("")+'<div class="result-line"><span>'+t("bonus")+'</span><strong>'+bonus+' '+t("pts")+'</strong></div>';
+ $("resultText").textContent=c.level>MAX_LEVEL?t("campaignDone"):t("levelText");
+ $("resultTitle").textContent=c.level>MAX_LEVEL?t("levelComplete"):t("great");
+ $("resultHomeBtn").textContent=c.level>MAX_LEVEL?t("resultHome"):t("nextLevel");
+ renderHome();show("result");
 }
 function next(){
- if(mode==="practice"){practiceCount++;startQuestion(practiceCount);return}
- let idx=current.index+1;if(idx<3){startQuestion(idx);return}
- let d=getToday();const score=answers.reduce((s,a)=>s+a.points,0)+100;const attempts=getAttempts(d);attempts.push({answers:answers.slice(),score,completed:true,finishedAt:new Date().toISOString()});d.attempts=attempts;d.answers=answers.slice();d.score=Math.max(d.score||0,score);d.completed=true;data.days[dateKey]=d;save();showResult({...d,score});
-}
-function showResult(d){
- $("resultScore").textContent=d.score;$("resultDetails").innerHTML=answers.map((a,i)=>`<div class="result-line"><span>${t(["logic","observe","speed"][i])}</span><strong>${a.good?"✓":"—"} ${a.points} ${t("pts")}</strong></div>`).join("")+`<div class="result-line"><span>${lang==="fr"?"Bonus complétion":"Completion bonus"}</span><strong>100 ${t("pts")}</strong></div>`;show("result");
+ const run=data.campaign.run;
+ if(run.index<2){run.index++;save();startQuestion();return}
+ completeLevel();
 }
 function applyLanguage(){
- document.documentElement.lang=lang;$("tagline").textContent=t("tag");$("todayLabel").textContent=t("today");$("welcomeTitle").innerHTML=t("welcome");$("welcomeText").textContent=t("intro");$("progressLabel").textContent=t("progress");$("scoreLabel").textContent=t("score");$("practiceEyebrow").textContent=t("practice");$("practiceTitle").textContent=t("practiceTitle");$("unlimitedTag").textContent=t("unlimited");$("practiceName").textContent=t("practiceName");$("practiceDesc").textContent=t("practiceDesc");$("streakLabel").textContent=t("streak");$("streakCaption").textContent=t("days");$("bestLabel").textContent=t("best");$("bestCaption").textContent=t("alltime");$("navHome").textContent=t("home");$("navStats").textContent=t("stats");$("backText").textContent=t("back");$("gameFootnote").textContent=t("foot");$("validateBtn").textContent=t("validate");$("resultEyebrow").textContent=t("done");$("resultTitle").textContent=t("great");$("resultText").textContent=t("completed");$("pointsWord").textContent=t("points");$("resultHomeBtn").textContent=t("resultHome");$("statsBackText").textContent=t("back");$("statsEyebrow").textContent=t("journey");$("statsTitle").textContent=t("statsTitle");$("totalDaysLabel").textContent=t("played");$("totalPointsLabel").textContent=t("total");$("bestRunLabel").textContent=t("bestDay");$("currentStreakLabel").textContent=t("streakNow");$("historyTitle").textContent=t("history");$("resetBtn").textContent=t("reset");$("langBtn").textContent=lang==="fr"?"EN":"FR";$("dailyPlayBtn").textContent=t("playDaily");$("timerLabel").textContent=mode==="daily"?t("time"):`${t("sessionLabel")} : ${progressionSessionScore} ${t("pts")}`;renderHome();renderStats();
+ document.documentElement.lang=lang;
+ $("tagline").textContent=t("tag");$("todayLabel").textContent=t("today");$("welcomeTitle").innerHTML=t("welcome");$("welcomeText").textContent=t("intro");
+ $("progressLabel").textContent=t("progress");$("scoreLabel").textContent=t("score");$("streakLabel").textContent=t("streak");$("streakCaption").textContent=t("days");
+ $("bestLabel").textContent=t("best");$("bestCaption").textContent=t("alltime");
+ $("navHome").textContent=t("home");$("navStats").textContent=t("stats");$("backText").textContent=t("back");
+ $("validateBtn").textContent=t("validate");$("resultEyebrow").textContent=t("levelDone");$("pointsWord").textContent=t("points");
+ $("resultHomeBtn").textContent=data.campaign.level>MAX_LEVEL?t("resultHome"):t("nextLevel");
+ $("statsBackText").textContent=t("back");$("statsEyebrow").textContent=t("journey");$("statsTitle").textContent=t("statsTitle");
+ $("totalDaysLabel").textContent=t("played");$("totalPointsLabel").textContent=t("total");$("bestRunLabel").textContent=t("bestDay");$("currentStreakLabel").textContent=t("currentStreak");$("historyTitle").textContent=t("history");$("resetBtn").textContent=t("reset");
+ renderHome();renderStats();
 }
-$("langBtn").addEventListener("click",()=>{lang=lang==="fr"?"en":"fr";localStorage.setItem("dm_lang",lang);applyLanguage();if(screen==="game"&&current)startQuestion(current.index)});
- $("dailyPlayBtn").addEventListener("click",()=>begin("daily"));
-$("practiceBtn").addEventListener("click",()=>begin("practice"));$("validateBtn").addEventListener("click",validate);$("nextBtn").addEventListener("click",next);$("backBtn").addEventListener("click",()=>{renderHome();show("home")});$("resultHomeBtn").addEventListener("click",()=>{renderHome();show("home")});$("homeNav").addEventListener("click",()=>{renderHome();show("home")});$("statsNav").addEventListener("click",()=>{renderStats();show("stats")});$("statsBackBtn").addEventListener("click",()=>show("home"));$("resetBtn").addEventListener("click",()=>{if(confirm(t("confirm"))){data={days:{},practice:0,progression:{points:0,answered:0,correct:0,sessions:0,bestSession:0},activityDays:{}};save();renderHome();renderStats()}});
-const dateFmt=new Intl.DateTimeFormat(lang==="fr"?"fr-FR":"en-US",{weekday:"long",day:"numeric",month:"long"});
+$("langBtn").addEventListener("click",()=>{lang=lang==="fr"?"en":"fr";localStorage.setItem("dm_lang",lang);applyLanguage();if(screen==="game"&&currentQuestion)startQuestion()});
+$("dailyPlayBtn").addEventListener("click",beginLevel);
+$("validateBtn").addEventListener("click",validate);$("nextBtn").addEventListener("click",next);
+$("backBtn").addEventListener("click",()=>{renderHome();show("home")});
+$("resultHomeBtn").addEventListener("click",()=>{if(data.campaign.level<=MAX_LEVEL){beginLevel()}else{renderHome();show("home")}});
+$("homeNav").addEventListener("click",()=>{renderHome();show("home")});
+$("statsNav").addEventListener("click",()=>{renderStats();show("stats")});
+$("statsBackBtn").addEventListener("click",()=>{renderHome();show("home")});
+$("resetBtn").addEventListener("click",()=>{if(confirm(t("confirm"))){data=freshData();save();renderHome();renderStats()}});
 applyLanguage();show("home");
-if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
-let deferredPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").classList.remove("hidden")});$("installBtn").addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("installBtn").classList.add("hidden")});
+if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
+let deferredPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").classList.remove("hidden")});
+$("installBtn").addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("installBtn").classList.add("hidden")});
 })();
