@@ -33,6 +33,10 @@ Object.assign(I18N.fr,{calendarEyebrow:"VOTRE RÉGULARITÉ",calendarTitle:"Calen
 Object.assign(I18N.en,{account:"Account",accountEyebrow:"PERSONAL SPACE",accountIntro:"Personalise your profile on this device.",accountLocalTitle:"Profile on this device",accountLocalText:"Your username and avatar are stored only on this device for now.",accountConnectTitle:"Sign in",accountConnectText:"Google, Facebook and email sign-in will be added after the online service is configured.",settings:"Settings",settingsEyebrow:"APPLICATION",settingsGeneralTitle:"General preferences",settingsGeneralText:"Application preferences will be grouped here.",legalTitle:"Legal information",legalText:"Legal notices will be added in this section."});
 Object.assign(I18N.en,{calendarEyebrow:"YOUR CONSISTENCY",calendarTitle:"Activity calendar",calendarLegend:"Day played",calendarDays:"days played",calendarPrev:"Previous month",calendarNext:"Next month",calendarClose:"Close",profileHomeCaption:"Your personal space",profileNameLabel:"Your username",profileNamePlaceholder:"Choose a username",profileSave:"Save username",profileSaved:"Profile saved.",profileChooseAvatar:"Choose your avatar",profilePhoto:"Upload a personal photo",profilePhotoHint:"Your photo is resized and stored only on this device.",profilePhotoError:"Unable to load this image.",profilePhotoTooLarge:"Image is too large (8 MB maximum).",profileDefault:"Your profile",profileNameRequired:"Enter a username.",avatarMan1:"Man 1",avatarMan2:"Man 2",avatarWoman1:"Woman 1",avatarWoman2:"Woman 2",avatarDog:"Dog",avatarCat:"Cat"});
 Object.assign(I18N.de,{calendarEyebrow:"DEINE REGELMÄSSIGKEIT",calendarTitle:"Aktivitätskalender",calendarLegend:"Gespielter Tag",calendarDays:"gespielte Tage",calendarPrev:"Vorheriger Monat",calendarNext:"Nächster Monat",calendarClose:"Schließen",profileHomeCaption:"Dein persönlicher Bereich",profileNameLabel:"Dein Benutzername",profileNamePlaceholder:"Benutzernamen wählen",profileSave:"Benutzernamen speichern",profileSaved:"Profil gespeichert.",profileChooseAvatar:"Wähle deinen Avatar",profilePhoto:"Eigenes Foto hochladen",profilePhotoHint:"Dein Foto wird verkleinert und nur auf diesem Gerät gespeichert.",profilePhotoError:"Dieses Bild kann nicht geladen werden.",profilePhotoTooLarge:"Das Bild ist zu groß (maximal 8 MB).",profileDefault:"Dein Profil",profileNameRequired:"Gib einen Benutzernamen ein.",avatarMan1:"Mann 1",avatarMan2:"Mann 2",avatarWoman1:"Frau 1",avatarWoman2:"Frau 2",avatarDog:"Hund",avatarCat:"Katze"});
+Object.assign(I18N.fr,{authHelp:"La progression et le profil peuvent être comparés et synchronisés après vérification. Aucun remplacement n’est effectué sans votre accord."});
+Object.assign(I18N.en,{authHelp:"Your progress and profile can be compared and synchronised after a check. Nothing is replaced without your approval."});
+Object.assign(I18N.de,{authHelp:"Fortschritt und Profil können nach einer Prüfung verglichen und synchronisiert werden. Nichts wird ohne deine Zustimmung ersetzt."});
+Object.assign(I18N.es,{authHelp:"El progreso y el perfil se pueden comparar y sincronizar tras una comprobación. Nada se sustituye sin tu consentimiento."});
 Object.assign(I18N.es,{calendarEyebrow:"TU CONSTANCIA",calendarTitle:"Calendario de actividad",calendarLegend:"Día jugado",calendarDays:"días jugados",calendarPrev:"Mes anterior",calendarNext:"Mes siguiente",calendarClose:"Cerrar",profileHomeCaption:"Tu espacio personal",profileNameLabel:"Tu apodo",profileNamePlaceholder:"Elige un apodo",profileSave:"Guardar apodo",profileSaved:"Perfil guardado.",profileChooseAvatar:"Elige tu avatar",profilePhoto:"Importar una foto personal",profilePhotoHint:"La foto se reduce y se guarda únicamente en este dispositivo.",profilePhotoError:"No se puede cargar esta imagen.",profilePhotoTooLarge:"La imagen es demasiado grande (máximo 8 MB).",profileDefault:"Tu perfil",profileNameRequired:"Introduce un apodo.",avatarMan1:"Hombre 1",avatarMan2:"Hombre 2",avatarWoman1:"Mujer 1",avatarWoman2:"Mujer 2",avatarDog:"Perro",avatarCat:"Gato"});
 
 Object.assign(I18N.fr,{ranking:"Classement",bonusTab:"Bonus",rankingEyebrow:"PARCOURS COLLECTIF",rankingTitle:"Classement hebdomadaire",rankingComingTitle:"Bientôt disponible",rankingIntro:"Le classement hebdomadaire sera activé après la mise en place du service en ligne.",bonusEyebrow:"RÉCOMPENSES",bonusTitle:"Bonus et aides",bonusComingTitle:"Bientôt disponible",bonusIntro:"Les pièces virtuelles et les aides en jeu seront activées après la mise en place du service en ligne."});
@@ -129,6 +133,103 @@ const SUPABASE_URL="https://ekqyitjmghuzzfgxrdlr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_P307wz10fw0oCddQ5OZWpA_gjTxKNNQ";
 const APP_REDIRECT_URL="https://estradeapplications.github.io/daily-mind/";
 let supabaseClient=null,supabaseLoadPromise=null,authUser=null,authStatusKey="authStarting",authStatusDetail="";
+let syncState={status:"idle",revision:null,updatedAt:null,detail:""},syncRemotePayload=null,syncBusy=false;
+const SYNC_COPY={
+fr:{title:"Synchronisation du compte",check:"Vérifier la synchronisation",upload:"Envoyer cette sauvegarde",download:"Récupérer la sauvegarde en ligne",idle:"Connectez-vous pour vérifier vos données.",checking:"Vérification des données du compte…",noRemote:"Aucune sauvegarde en ligne. Vous pouvez envoyer les données de cet appareil.",same:"Cet appareil et le compte en ligne possèdent les mêmes données.",conflict:"Les données locales et en ligne sont différentes. Choisissez laquelle conserver.",invalid:"La sauvegarde en ligne est illisible ou incompatible. Aucune donnée n'a été modifiée.",error:"Impossible de vérifier la synchronisation. Vérifiez votre connexion puis réessayez.",uploading:"Envoi de la sauvegarde…",uploaded:"Sauvegarde envoyée. Vos données sont synchronisées.",downloading:"Récupération de la sauvegarde…",downloaded:"Sauvegarde récupérée. Une copie locale précédente a été conservée.",sizeError:"La sauvegarde est trop volumineuse pour être envoyée. Votre copie locale reste intacte.",backupError:"Impossible de créer une copie de sécurité locale. Rien n’a été remplacé.",revision:"Révision en ligne",confirmUpload:"Remplacer la sauvegarde en ligne par les données de cet appareil ?",confirmDownload:"Remplacer les données de cet appareil par la sauvegarde en ligne ? Une copie de sécurité locale sera créée avant le remplacement."},
+en:{title:"Account synchronisation",check:"Check synchronisation",upload:"Send this backup",download:"Restore online backup",idle:"Sign in to check your data.",checking:"Checking account data…",noRemote:"No online backup exists. You can send this device's data.",same:"This device and the online account contain the same data.",conflict:"Local and online data differ. Choose which copy to keep.",invalid:"The online backup is unreadable or incompatible. No data was changed.",error:"Could not check synchronisation. Check your connection and try again.",uploading:"Sending backup…",uploaded:"Backup sent. Your data is synchronised.",downloading:"Restoring backup…",downloaded:"Backup restored. A previous local copy was preserved.",sizeError:"The backup is too large to send. Your local copy remains intact.",backupError:"Could not create a local safety copy. Nothing was replaced.",revision:"Online revision",confirmUpload:"Replace the online backup with this device's data?",confirmDownload:"Replace this device's data with the online backup? A local safety copy will be created first."},
+de:{title:"Kontosynchronisierung",check:"Synchronisierung prüfen",upload:"Diese Sicherung senden",download:"Online-Sicherung wiederherstellen",idle:"Melde dich an, um deine Daten zu prüfen.",checking:"Kontodaten werden geprüft…",noRemote:"Keine Online-Sicherung vorhanden. Du kannst die Daten dieses Geräts senden.",same:"Dieses Gerät und das Online-Konto enthalten dieselben Daten.",conflict:"Lokale und Online-Daten unterscheiden sich. Wähle, welche Version erhalten bleiben soll.",invalid:"Die Online-Sicherung ist nicht lesbar oder inkompatibel. Es wurden keine Daten geändert.",error:"Synchronisierung konnte nicht geprüft werden. Prüfe die Verbindung.",uploading:"Sicherung wird gesendet…",uploaded:"Sicherung gesendet. Deine Daten sind synchronisiert.",downloading:"Sicherung wird wiederhergestellt…",downloaded:"Sicherung wiederhergestellt. Eine lokale Sicherheitskopie wurde erstellt.",sizeError:"Die Sicherung ist zu groß zum Senden. Die lokale Kopie bleibt erhalten.",backupError:"Lokale Sicherheitskopie konnte nicht erstellt werden. Nichts wurde ersetzt.",revision:"Online-Version",confirmUpload:"Online-Sicherung durch die Daten dieses Geräts ersetzen?",confirmDownload:"Daten dieses Geräts durch die Online-Sicherung ersetzen? Zuvor wird eine lokale Sicherheitskopie erstellt."},
+es:{title:"Sincronización de la cuenta",check:"Comprobar sincronización",upload:"Enviar esta copia",download:"Restaurar copia en línea",idle:"Inicia sesión para comprobar tus datos.",checking:"Comprobando los datos de la cuenta…",noRemote:"No hay copia en línea. Puedes enviar los datos de este dispositivo.",same:"Este dispositivo y la cuenta en línea tienen los mismos datos.",conflict:"Los datos locales y en línea son diferentes. Elige cuál conservar.",invalid:"La copia en línea no se puede leer o no es compatible. No se han modificado datos.",error:"No se pudo comprobar la sincronización. Comprueba la conexión.",uploading:"Enviando copia…",uploaded:"Copia enviada. Tus datos están sincronizados.",downloading:"Restaurando copia…",downloaded:"Copia restaurada. Se ha conservado una copia local anterior.",sizeError:"La copia es demasiado grande para enviarla. La copia local permanece intacta.",backupError:"No se pudo crear una copia de seguridad local. No se ha sustituido nada.",revision:"Revisión en línea",confirmUpload:"¿Sustituir la copia en línea por los datos de este dispositivo?",confirmDownload:"¿Sustituir los datos de este dispositivo por la copia en línea? Primero se creará una copia de seguridad local."}
+};
+const syncText=key=>(SYNC_COPY[lang]&&SYNC_COPY[lang][key])||SYNC_COPY.en[key]||key;
+function renderSyncUI(){
+ const panel=$("syncPanel");if(!panel)return;
+ panel.classList.toggle("hidden",!authUser);
+ $("syncTitle").textContent=syncText("title");$("syncCheckBtn").textContent=syncText("check");
+ $("syncUploadBtn").textContent=syncText("upload");$("syncDownloadBtn").textContent=syncText("download");
+ $("syncStatus").textContent=syncText(syncState.status)+(syncState.detail?" "+syncState.detail:"");
+ $("syncRevision").textContent=syncState.revision?syncText("revision")+" "+syncState.revision:"";
+ $("syncUploadBtn").classList.toggle("hidden",!["noRemote","conflict"].includes(syncState.status));
+ $("syncDownloadBtn").classList.toggle("hidden",syncState.status!=="conflict");
+ $("syncCheckBtn").disabled=syncBusy;$("syncUploadBtn").disabled=syncBusy;$("syncDownloadBtn").disabled=syncBusy;
+ $("syncStatus").classList.toggle("error",["error","invalid","backupError","sizeError"].includes(syncState.status));
+}
+function setSyncState(status,detail=""){syncState={...syncState,status,detail};renderSyncUI()}
+function cloneJSON(value){return JSON.parse(JSON.stringify(value))}
+function canonicalJSON(value){
+ if(Array.isArray(value))return "["+value.map(canonicalJSON).join(",")+"]";
+ if(value&&typeof value==="object")return "{"+Object.keys(value).sort().map(key=>JSON.stringify(key)+":"+canonicalJSON(value[key])).join(",")+"}";
+ return JSON.stringify(value);
+}
+function localSyncPayload(){return {data:cloneJSON(data),profile:cloneJSON(profile)}}
+function normalizedSyncPayload(payload){
+ if(!payload||typeof payload!=="object"||!payload.data||typeof payload.data!=="object"||!payload.profile||typeof payload.profile!=="object")throw new Error("Invalid account backup");
+ const normalizedData=normalizeImportedData(cloneJSON(payload.data)),source=payload.profile;
+ const normalizedProfile={name:typeof source.name==="string"?source.name.slice(0,20):"",avatar:AVATARS[source.avatar]?source.avatar:"man1",photo:typeof source.photo==="string"&&source.photo.startsWith("data:image/")?source.photo:""};
+ return {data:normalizedData,profile:normalizedProfile};
+}
+async function checkAccountSync(){
+ if(!authUser||syncBusy)return;
+ syncBusy=true;setSyncState("checking");
+ try{
+  const client=await loadSupabaseClient();
+  const result=await client.from("account_sync").select("payload,revision,updated_at").eq("user_id",authUser.id).maybeSingle();
+  if(result.error)throw result.error;
+  if(!result.data){syncRemotePayload=null;syncState={status:"noRemote",revision:null,updatedAt:null,detail:""}}
+  else{
+   const remote=normalizedSyncPayload(result.data.payload);syncRemotePayload=remote;
+   const local=normalizedSyncPayload(localSyncPayload());
+   syncState={status:canonicalJSON(local)===canonicalJSON(remote)?"same":"conflict",revision:Number(result.data.revision),updatedAt:result.data.updated_at||null,detail:""};
+  }
+ }catch(error){syncState={status:error&&error.message==="Invalid account backup"?"invalid":"error",revision:syncState.revision,updatedAt:syncState.updatedAt,detail:""}}
+ finally{syncBusy=false;renderSyncUI()}
+}
+async function uploadLocalSync(){
+ if(!authUser||syncBusy||!["noRemote","conflict"].includes(syncState.status))return;
+ if(syncState.status==="conflict"&&!confirm(syncText("confirmUpload")))return;
+ const expectedRevision=syncState.revision;syncBusy=true;setSyncState("uploading");
+ let recheck=false;
+ try{
+  const payload=localSyncPayload(),encoded=JSON.stringify(payload);
+  if(new Blob([encoded]).size>1500000){setSyncState("sizeError");return}
+  const client=await loadSupabaseClient();
+  const result=await client.rpc("save_account_sync",{p_payload:payload,p_expected_revision:expectedRevision});
+  if(result.error)throw result.error;
+  const row=Array.isArray(result.data)?result.data[0]:result.data;
+  if(row&&row.saved){
+   syncRemotePayload=normalizedSyncPayload(payload);
+   syncState={status:"uploaded",revision:Number(row.current_revision),updatedAt:row.current_updated_at||null,detail:""};
+  }else{
+   syncState={status:"conflict",revision:row&&row.current_revision?Number(row.current_revision):null,updatedAt:row&&row.current_updated_at||null,detail:""};
+   recheck=true;
+  }
+ }catch(error){syncState={status:"error",revision:expectedRevision,updatedAt:syncState.updatedAt,detail:""}}
+ finally{syncBusy=false;renderSyncUI()}
+ if(recheck)await checkAccountSync();
+}
+async function downloadRemoteSync(){
+ if(!authUser||syncBusy||syncState.status!=="conflict"||!syncRemotePayload)return;
+ if(!confirm(syncText("confirmDownload")))return;
+ syncBusy=true;setSyncState("downloading");
+ const previousData=data,previousProfile=profile;
+ const previousDataRaw=localStorage.getItem(STORE),previousProfileRaw=localStorage.getItem(PROFILE_STORE);
+ let backupCreated=false;
+ try{
+  const backup={createdAt:new Date().toISOString(),data:localSyncPayload()};
+  const backupKey="dailyMind_pre_sync_backup_"+Date.now();
+  localStorage.setItem(backupKey,JSON.stringify(backup));backupCreated=true;
+  const restored=normalizedSyncPayload(syncRemotePayload);
+  data=restored.data;profile=restored.profile;save();
+  if(!persistProfile())throw new Error("Local profile storage failed");
+  renderProfile();renderHome();renderStats();
+  syncState={status:"downloaded",revision:syncState.revision,updatedAt:syncState.updatedAt,detail:""};
+ }catch(error){
+  data=previousData;profile=previousProfile;
+  try{if(previousDataRaw===null)localStorage.removeItem(STORE);else localStorage.setItem(STORE,previousDataRaw)}catch(e){}
+  try{if(previousProfileRaw===null)localStorage.removeItem(PROFILE_STORE);else localStorage.setItem(PROFILE_STORE,previousProfileRaw)}catch(e){}
+  syncState={status:backupCreated?"error":"backupError",revision:syncState.revision,updatedAt:syncState.updatedAt,detail:""};
+  renderProfile();renderHome();renderStats();
+ }finally{syncBusy=false;renderSyncUI()}
+}
 function setAuthStatus(key,detail=""){authStatusKey=key;authStatusDetail=detail;renderAuthUI()}
 function renderAuthUI(){
  if(!$("authStatus"))return;
@@ -140,6 +241,7 @@ function renderAuthUI(){
  if(authStatusDetail)$("authStatus").textContent+=" "+authStatusDetail;
  $("authStatus").classList.toggle("error",!authUser&&!!authStatusDetail&&authStatusKey==="authError");
  $("authStatus").classList.toggle("connected",!!authUser);
+ renderSyncUI();
  $("authSignInBtn").classList.toggle("hidden",!!authUser);$("authSignUpBtn").classList.toggle("hidden",!!authUser);$("authSignOutBtn").classList.toggle("hidden",!authUser);
 }
 async function loadSupabaseClient(){
@@ -163,7 +265,7 @@ async function loadSupabaseClient(){
 }
 async function initializeAuth(){
  renderAuthUI();
- try{await loadSupabaseClient();setAuthStatus(authUser?"authConnected":"authNotConnected")}
+ try{await loadSupabaseClient();setAuthStatus(authUser?"authConnected":"authNotConnected");if(authUser)await checkAccountSync()}
  catch(error){setAuthStatus("authUnavailable",error&&error.message?error.message:"")}
 }
 async function performAuth(action){
@@ -179,13 +281,13 @@ async function performAuth(action){
   if(action==="signUp"){
    result=await client.auth.signUp({email,password,options:{emailRedirectTo:APP_REDIRECT_URL}});
    if(result.error)throw result.error;$("authPassword").value="";
-   if(result.data.session){authUser=result.data.session.user;setAuthStatus("authConnected")}else{authUser=null;setAuthStatus("authCheckEmail")}
+   if(result.data.session){authUser=result.data.session.user;setAuthStatus("authConnected");await checkAccountSync()}else{authUser=null;setAuthStatus("authCheckEmail")}
   }else if(action==="signIn"){
    result=await client.auth.signInWithPassword({email,password});if(result.error)throw result.error;
-   $("authPassword").value="";authUser=result.data.user;setAuthStatus("authConnected");
+   $("authPassword").value="";authUser=result.data.user;setAuthStatus("authConnected");await checkAccountSync();
   }else{
    result=await client.auth.signOut();if(result.error)throw result.error;
-   authUser=null;$("authPassword").value="";setAuthStatus("authNotConnected");
+   authUser=null;syncRemotePayload=null;syncState={status:"idle",revision:null,updatedAt:null,detail:""};$("authPassword").value="";setAuthStatus("authNotConnected");
   }
  }catch(error){setAuthStatus("authError",error&&error.message?error.message:"")}
  finally{buttons.forEach(button=>button.disabled=false);renderAuthUI()}
@@ -554,6 +656,9 @@ $("settingsNav").addEventListener("click",()=>show("settings"));
 $("authSignInBtn").addEventListener("click",()=>performAuth("signIn"));
 $("authSignUpBtn").addEventListener("click",()=>performAuth("signUp"));
 $("authSignOutBtn").addEventListener("click",()=>performAuth("signOut"));
+$("syncCheckBtn").addEventListener("click",checkAccountSync);
+$("syncUploadBtn").addEventListener("click",uploadLocalSync);
+$("syncDownloadBtn").addEventListener("click",downloadRemoteSync);
 $("authPassword").addEventListener("keydown",e=>{if(e.key==="Enter"&&!authUser)performAuth("signIn")});
 $("authPasswordToggle").addEventListener("click",()=>{
  const input=$("authPassword"),button=$("authPasswordToggle"),visible=input.type==="password";
