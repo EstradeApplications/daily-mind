@@ -200,7 +200,8 @@ async function checkAccountSync(){
    syncState={status:"noRemote",revision:null,updatedAt:null,detail:syncDeviceSummary(local,"local")+" · "+syncText("checkedAt")+" "+syncCheckedTime()};
   }else{
    const remote=normalizedSyncPayload(result.data.payload);syncRemotePayload=remote;
-   const same=canonicalJSON(local)===canonicalJSON(remote);
+   const localPoints=Number(local.data.campaign.points)||0,remotePoints=Number(remote.data.campaign.points)||0;
+   const same=canonicalJSON(local)===canonicalJSON(remote)&&localPoints===remotePoints;
    const detail=syncDeviceSummary(local,"local")+" · "+syncDeviceSummary(remote,"online")+" · "+syncText("checkedAt")+" "+syncCheckedTime();
    syncState={status:same?"same":"conflict",revision:Number(result.data.revision),updatedAt:result.data.updated_at||null,detail};
   }
