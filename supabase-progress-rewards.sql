@@ -1,8 +1,8 @@
 -- DAILY MIND — récompenses de progression par paliers
 -- Migration additive : crédite chaque palier une seule fois dans le portefeuille du compte.
 -- Barème : 100/5, 250/5, 500/8, 1 000/10, 2 000/12, 3 500/15,
--- 5 000/20, puis 10 jetons tous les 2 500 points jusqu'à 200 000.
--- Le total distribué sur tout le parcours est de 855 jetons.
+-- 5 000/20, puis 25 jetons tous les 2 500 points jusqu'à 200 000.
+-- Le total distribué sur tout le parcours est de 2 025 jetons.
 -- La progression est transmise par le client : l'idempotence empêche les doubles crédits,
 -- mais une validation anti-triche complète exige de valider les épreuves côté serveur.
 
@@ -63,7 +63,7 @@ begin
           (5000, 20)
       ) as m(threshold, reward)
     union all
-    select gs.threshold, 10
+    select gs.threshold, 25
       from generate_series(7500, 200000, 2500) as gs(threshold)
     order by threshold
   loop
