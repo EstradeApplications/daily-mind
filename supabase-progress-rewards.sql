@@ -3,6 +3,8 @@
 -- Barème : 100/5, 250/5, 500/8, 1 000/10, 2 000/12, 3 500/15,
 -- 5 000/20, puis 10 jetons tous les 2 500 points jusqu'à 200 000.
 -- Le total distribué sur tout le parcours est de 855 jetons.
+-- La progression est transmise par le client : l'idempotence empêche les doubles crédits,
+-- mais une validation anti-triche complète exige de valider les épreuves côté serveur.
 
 create or replace function public.dm_claim_progress_rewards(
   p_total_points integer,
