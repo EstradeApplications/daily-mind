@@ -138,7 +138,8 @@ function renderAuthUI(){
  $("authHelp").textContent=t("authHelp");
  $("authStatus").textContent=authUser?t("authConnected")+" "+(authUser.email||""):t(authStatusKey);
  if(authStatusDetail)$("authStatus").textContent+=" "+authStatusDetail;
- $("authStatus").classList.toggle("error",!!authStatusDetail&&authStatusKey==="authError");
+ $("authStatus").classList.toggle("error",!authUser&&!!authStatusDetail&&authStatusKey==="authError");
+ $("authStatus").classList.toggle("connected",!!authUser);
  $("authSignInBtn").classList.toggle("hidden",!!authUser);$("authSignUpBtn").classList.toggle("hidden",!!authUser);$("authSignOutBtn").classList.toggle("hidden",!authUser);
 }
 async function loadSupabaseClient(){
