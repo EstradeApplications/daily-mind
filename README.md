@@ -31,7 +31,9 @@ Application web progressive (PWA) en français, anglais, allemand et espagnol. P
 - Le parcours principal comprend 5 000 niveaux, chacun composé de logique, observation et calcul mental.
 - Les 100 premiers niveaux limitent la difficulté difficile à 20 % des niveaux.
 - Les questions sont générées à partir de plusieurs familles de variantes, selon le mode et la difficulté.
-- Le profil, le pseudo et l’avatar sont actuellement enregistrés localement sur l’appareil.
-- Les classements en ligne, la monnaie virtuelle, les aides en jeu et l’authentification ne sont pas encore activés ; ils nécessitent un service backend.
+- Le profil, le pseudo, l’avatar et la photo sont enregistrés localement sur l’appareil ; les sauvegardes JSON incluent désormais le profil.
+- L’authentification par e-mail et mot de passe est connectée à Supabase ; la confirmation d’adresse e-mail est demandée à la création du compte.
+- La progression et le profil ne sont pas encore synchronisés avec le compte ; cette migration sera activée après vérification de l’authentification.
+- Les classements en ligne, la monnaie virtuelle et les aides en jeu ne sont pas encore activés.
 - Le premier chargement doit être effectué en ligne avant l'utilisation hors connexion.
 - Les polices distantes sont facultatives ; le jeu reste utilisable avec les polices système.
