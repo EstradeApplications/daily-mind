@@ -308,9 +308,17 @@ async function loadSupabaseClient(){
  return supabaseClient;
 }
 function renderWalletBalance(){
- const node=$("homeWalletBalance");if(!node)return;
- const balance=Math.max(0,Number(walletState.balance)||0);
- node.textContent=balance+" "+(balance===1?t("tokenOne"):t("tokenMany"));
+ const node=$("homeWalletBalance");
+ if(node){const balance=Math.max(0,Number(walletState.balance)||0);node.textContent=balance+" "+(balance===1?t("tokenOne"):t("tokenMany"));}
+ renderLoginRewardProgress();
+}
+function renderLoginRewardProgress(){
+ const title=$("loginRewardTitle"),dayLabel=$("loginRewardDay"),next=$("loginRewardNext"),track=$("loginRewardTrack");
+ if(!title||!dayLabel||!next||!track)return;
+ const streak=Math.max(0,Math.min(7,Math.floor(Number(walletState.streak)||0)));
+ title.textContent=t("loginRewardTitle");dayLabel.textContent=t("loginRewardDay").replace("{day}",String(streak));
+ track.innerHTML=Array.from({length:7},(_,i)=>{const day=i+1,done=day<=streak;return '<span class="login-reward-step'+(done?" is-complete":"")+(day===7?" is-final":"")+'" aria-label="'+day+'">'+(done?"✓":day)+'</span>';}).join("");
+ if(!authUser)next.textContent=t("loginRewardSignIn");else if(streak===7)next.textContent=t("loginRewardComplete");else{const amount=[1,2,3,4,5,7,10][streak];next.textContent=t("loginRewardNext").replace("{amount}",String(amount)).replace("{token}",amount===1?t("tokenOne"):t("tokenMany"));}
 }
 function closeDailyReward(){
  $("dailyRewardModal").classList.add("hidden");
@@ -509,10 +517,10 @@ async function submitWeeklyScore(level,points){
  }catch(error){}
 }
 
-Object.assign(I18N.fr,{walletLabel:"Cagnotte",tokenOne:"jeton",tokenMany:"jetons",dailyRewardTitle:"Votre récompense quotidienne",dailyRewardIntro:"Merci pour votre fidélité !",dailyRewardDay:"Jour {day} sur 7",dailyRewardBalance:"Votre cagnotte",dailyRewardClose:"Continuer"});
-Object.assign(I18N.en,{walletLabel:"Wallet",tokenOne:"token",tokenMany:"tokens",dailyRewardTitle:"Your daily reward",dailyRewardIntro:"Thanks for coming back!",dailyRewardDay:"Day {day} of 7",dailyRewardBalance:"Your wallet",dailyRewardClose:"Continue"});
-Object.assign(I18N.de,{walletLabel:"Guthaben",tokenOne:"Jeton",tokenMany:"Jetons",dailyRewardTitle:"Deine tägliche Belohnung",dailyRewardIntro:"Schön, dass du wieder da bist!",dailyRewardDay:"Tag {day} von 7",dailyRewardBalance:"Dein Guthaben",dailyRewardClose:"Weiter"});
-Object.assign(I18N.es,{walletLabel:"Monedero",tokenOne:"ficha",tokenMany:"fichas",dailyRewardTitle:"Tu recompensa diaria",dailyRewardIntro:"¡Gracias por volver!",dailyRewardDay:"Día {day} de 7",dailyRewardBalance:"Tu monedero",dailyRewardClose:"Continuar"});
+Object.assign(I18N.fr,{loginRewardTitle:"Série de connexion",loginRewardDay:"Jour {day} / 7",loginRewardNext:"Prochaine connexion : {amount} {token}",loginRewardComplete:"Série complète ! Prochaine récompense : 1 jeton",loginRewardSignIn:"Connectez-vous pour suivre vos récompenses",walletLabel:"Cagnotte",tokenOne:"jeton",tokenMany:"jetons",dailyRewardTitle:"Votre récompense quotidienne",dailyRewardIntro:"Merci pour votre fidélité !",dailyRewardDay:"Jour {day} sur 7",dailyRewardBalance:"Votre cagnotte",dailyRewardClose:"Continuer"});
+Object.assign(I18N.en,{loginRewardTitle:"Login streak",loginRewardDay:"Day {day} / 7",loginRewardNext:"Next login: {amount} {token}",loginRewardComplete:"Streak complete! Next reward: 1 token",loginRewardSignIn:"Sign in to track your rewards",walletLabel:"Wallet",tokenOne:"token",tokenMany:"tokens",dailyRewardTitle:"Your daily reward",dailyRewardIntro:"Thanks for coming back!",dailyRewardDay:"Day {day} of 7",dailyRewardBalance:"Your wallet",dailyRewardClose:"Continue"});
+Object.assign(I18N.de,{loginRewardTitle:"Anmeldeserie",loginRewardDay:"Tag {day} / 7",loginRewardNext:"Nächste Anmeldung: {amount} {token}",loginRewardComplete:"Serie abgeschlossen! Nächste Belohnung: 1 Jeton",loginRewardSignIn:"Melde dich an, um deine Belohnungen zu verfolgen",walletLabel:"Guthaben",tokenOne:"Jeton",tokenMany:"Jetons",dailyRewardTitle:"Deine tägliche Belohnung",dailyRewardIntro:"Schön, dass du wieder da bist!",dailyRewardDay:"Tag {day} von 7",dailyRewardBalance:"Dein Guthaben",dailyRewardClose:"Weiter"});
+Object.assign(I18N.es,{loginRewardTitle:"Racha de conexión",loginRewardDay:"Día {day} / 7",loginRewardNext:"Próxima conexión: {amount} {token}",loginRewardComplete:"¡Racha completada! Próxima recompensa: 1 ficha",loginRewardSignIn:"Inicia sesión para seguir tus recompensas",walletLabel:"Monedero",tokenOne:"ficha",tokenMany:"fichas",dailyRewardTitle:"Tu recompensa diaria",dailyRewardIntro:"¡Gracias por volver!",dailyRewardDay:"Día {day} de 7",dailyRewardBalance:"Tu monedero",dailyRewardClose:"Continuar"});
 
 const LOCALES={fr:"fr-FR",en:"en-US",de:"de-DE",es:"es-ES"};
 function freshData(){return {days:{},practice:0,activityDays:{},campaign:{level:1,points:0,todayPoints:0,todayKey:dateKey,completedLevels:0,history:[],run:null}}}
