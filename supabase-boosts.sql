@@ -30,6 +30,10 @@ begin
  on conflict(user_id,transaction_type,reference_key) do nothing returning id into v_transaction_id;
  if v_transaction_id is null then
   select w.balance into v_balance from public.dm_wallets w where w.user_id=v_user_id;
+  select t.metadata->>'boost' into v_existing_boost
+    from public.dm_wallet_transactions t
+   where t.user_id=v_user_id and t.transaction_type='boost_use' and t.reference_key=p_reference_key;
+  if v_existing_boost is distinct from p_boost then raise exception 'Boost reference already used for another boost'; end if;
   return jsonb_build_object('used',false,'already_used',true,'boost',p_boost,'balance',v_balance,'cost',v_cost);
  end if;
  update public.dm_wallets set balance=v_new_balance,updated_at=clock_timestamp() where user_id=v_user_id;
