@@ -555,6 +555,21 @@ $("authSignInBtn").addEventListener("click",()=>performAuth("signIn"));
 $("authSignUpBtn").addEventListener("click",()=>performAuth("signUp"));
 $("authSignOutBtn").addEventListener("click",()=>performAuth("signOut"));
 $("authPassword").addEventListener("keydown",e=>{if(e.key==="Enter"&&!authUser)performAuth("signIn")});
+$("authPasswordToggle").addEventListener("click",()=>{
+ const input=$("authPassword"),button=$("authPasswordToggle"),visible=input.type==="password";
+ input.type=visible?"text":"password";
+ button.classList.toggle("is-visible",visible);
+ button.setAttribute("aria-pressed",String(visible));
+ const labels={
+  fr:visible?"Masquer le mot de passe":"Afficher le mot de passe",
+  en:visible?"Hide password":"Show password",
+  de:visible?"Passwort verbergen":"Passwort anzeigen",
+  es:visible?"Ocultar contraseña":"Mostrar contraseña"
+ };
+ button.setAttribute("aria-label",labels[lang]||labels.fr);
+ button.setAttribute("title",labels[lang]||labels.fr);
+ input.focus();
+});
 $("statsBackBtn").addEventListener("click",()=>{renderHome();show("home")});
 $("resetBtn").addEventListener("click",()=>{if(confirm(t("confirm"))){data=freshData();save();renderHome();renderStats()}});
 $("exportBtn").addEventListener("click",()=>{save();const blob=new Blob([JSON.stringify({app:"Daily Mind",version:2,exportedAt:new Date().toISOString(),data,profile},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="daily-mind-sauvegarde.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
