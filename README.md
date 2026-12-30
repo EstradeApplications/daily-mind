@@ -41,4 +41,5 @@ Application web progressive (PWA) en français, anglais, allemand et espagnol. P
 ## Préparer la synchronisation du compte
 - `supabase-sync.sql` : migration additive à exécuter dans **Supabase → SQL Editor** pour créer le stockage privé du profil et de la progression, avec politiques RLS et écriture conditionnelle par révision.
 - Cette migration ne modifie pas les huit tables existantes et ne supprime aucune donnée.
-- La synchronisation dans l'application n'est pas encore activée : elle sera publiée après exécution et vérification de cette migration, puis tests de reconnexion et de conflits.
+- La synchronisation du profil et de la progression est disponible depuis Paramètres après connexion : l’application compare d’abord les données locales et en ligne, puis demande un choix explicite en cas de différence.
+- Avant une restauration depuis le compte, une copie de sécurité locale horodatée est conservée sous une clé `dailyMind_pre_sync_backup_…`. La synchronisation ne remplace jamais silencieusement une sauvegarde distante.
