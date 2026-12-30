@@ -1,6 +1,6 @@
 # DAILY MIND — prototype PWA
 
-Prototype mobile bilingue (français/anglais), sans compte ni serveur.
+Application web progressive (PWA) en français, anglais, allemand et espagnol. Parcours de 5 000 niveaux, sans compte ni serveur à ce stade.
 
 ## Fichiers
 - `index.html` : structure de l'application
@@ -28,7 +28,7 @@ Prototype mobile bilingue (français/anglais), sans compte ni serveur.
 ## Notes de prototype
 - Les scores sont stockés sur l'appareil (localStorage).
 - Effacer les données du navigateur peut supprimer les scores.
-- Les défis quotidiens sont déterministes par date locale.
+- Le parcours principal comprend 5 000 niveaux, chacun composé de logique, observation et calcul mental.\n- Les 100 premiers niveaux limitent la difficulté difficile à 20 % des niveaux.\n- Les questions sont générées à partir de plusieurs familles de variantes, selon le mode et la difficulté.
 - Les publicités, classements et comptes ne sont pas inclus dans cette version.
 - Le premier chargement doit être effectué en ligne avant l'utilisation hors connexion.
 - Les polices distantes sont facultatives ; le jeu reste utilisable avec les polices système.
