@@ -187,6 +187,17 @@ function optionsFor(answer,r,spread){
  while(out.size<4){const delta=1+Math.floor(r()*spread);out.add(String(Math.max(0,Number(answer)+(r()>.5?delta:-delta))))}
  return [...out].sort((a,b)=>Number(a)-Number(b));
 }
+function explainLogic(pattern,seq,answer){
+ const d=[seq[1]-seq[0],seq[2]-seq[1],seq[3]-seq[2]],f=seq[1]/seq[0];
+ const m={
+ fr:["On ajoute toujours "+d[0]+" au nombre précédent.","Ce sont des carrés décalés : les écarts augmentent de 2 à chaque étape.","On multiplie chaque nombre par "+f+" pour obtenir le suivant.","Chaque nombre est la somme des deux précédents.","Les ajouts sont "+d.join(", ")+". Le prochain est "+(d[2]+1)+".","Les écarts augmentent régulièrement : "+d.join(", ")+". Le prochain est "+(d[2]+d[1]-d[0])+".","Les écarts sont "+d.join(", ")+". On ajoute un nombre de plus à chaque fois ; le prochain ajout est "+(d[2]+1)+".","Deux suites alternent : les termes en positions 1, 3 et 5 augmentent de 2. Le prochain nombre est "+answer+".","On ajoute toujours "+d[0]+" au nombre précédent.","Les écarts augmentent de 1 : "+d.join(", ")+". Le prochain est "+(d[2]+1)+"."],
+ en:["Add "+d[0]+" to each number.","These are shifted squares: the differences increase by 2 each time.","Multiply each number by "+f+" to get the next one.","Each number is the sum of the two previous numbers.","The additions are "+d.join(", ")+". The next is "+(d[2]+1)+".","The differences increase regularly: "+d.join(", ")+". The next is "+(d[2]+d[1]-d[0])+".","The differences are "+d.join(", ")+". Add one more each time; the next addition is "+(d[2]+1)+".","Two sequences alternate: positions 1, 3 and 5 increase by 2. The next number is "+answer+".","Add "+d[0]+" to each number.","The differences increase by 1: "+d.join(", ")+". The next is "+(d[2]+1)+"."],
+ de:["Addiere immer "+d[0]+" zur vorherigen Zahl.","Es sind verschobene Quadratzahlen: Die Abstände wachsen jeweils um 2.","Multipliziere jede Zahl mit "+f+", um die nächste zu erhalten.","Jede Zahl ist die Summe der beiden vorherigen Zahlen.","Die Zuwächse sind "+d.join(", ")+". Der nächste ist "+(d[2]+1)+".","Die Abstände wachsen regelmäßig: "+d.join(", ")+". Der nächste ist "+(d[2]+d[1]-d[0])+".","Die Abstände sind "+d.join(", ")+". Jedes Mal wird eins mehr addiert; als Nächstes "+(d[2]+1)+".","Zwei Folgen wechseln sich ab: Die Positionen 1, 3 und 5 steigen jeweils um 2. Die nächste Zahl ist "+answer+".","Addiere immer "+d[0]+" zur vorherigen Zahl.","Die Abstände steigen um 1: "+d.join(", ")+". Der nächste ist "+(d[2]+1)+"."],
+ es:["Suma siempre "+d[0]+" al número anterior.","Son cuadrados desplazados: las diferencias aumentan de 2 en 2.","Multiplica cada número por "+f+" para obtener el siguiente.","Cada número es la suma de los dos anteriores.","Los incrementos son "+d.join(", ")+". El siguiente es "+(d[2]+1)+".","Las diferencias aumentan regularmente: "+d.join(", ")+". La siguiente es "+(d[2]+d[1]-d[0])+".","Las diferencias son "+d.join(", ")+". Se suma una unidad más cada vez; el siguiente incremento es "+(d[2]+1)+".","Se alternan dos secuencias: las posiciones 1, 3 y 5 aumentan de 2 en 2. El siguiente número es "+answer+".","Suma siempre "+d[0]+" al número anterior.","Las diferencias aumentan de 1 en 1: "+d.join(", ")+". La siguiente es "+(d[2]+1)+"."]
+ };
+ return (m[lang]||m.en)[pattern];
+}
+function wrongFeedback(q){return t("wrong")+q.answer+(q.type==="logic"&&q.explanation?" — "+q.explanation:"")}
 function makeQuestion(type,difficulty,seed){
  const r=seeded(seed+":"+type+":"+difficulty);
  if(type==="logic"){
@@ -223,7 +234,7 @@ function makeQuestion(type,difficulty,seed){
    seq=[a,a+b,a+2*b+1,a+3*b+3];answer=a+4*b+6;
   }
   const shown=seq.join("   ·   ")+"   ·   ?";
-  return {type:"logic",title:"logic",subtitle:"logicSub",icon:"∑",prompt:t("promptLogic"),visual:shown,answer:String(answer),options:optionsFor(answer,r,Math.max(5,Math.floor(Math.abs(answer)*.2)))};
+  return {type:"logic",title:"logic",subtitle:"logicSub",icon:"∑",prompt:t("promptLogic"),visual:shown,answer:String(answer),explanation:explainLogic(pattern,seq,answer),options:optionsFor(answer,r,Math.max(5,Math.floor(Math.abs(answer)*.2)))};
  }
  if(type==="observe"){
   const shapes=["●","◆","▲","■","⬟","✦","○","◇","△","□","★","⬢","♥","☀","☂","♣"];
@@ -383,7 +394,7 @@ function startQuestion(){
  if(saved&&saved.selected!==undefined){
   selected=saved.selected;
   document.querySelectorAll(".answer-option").forEach(b=>{b.disabled=true;if(b.dataset.answer===q.answer)b.classList.add("correct");else if(b.dataset.answer===saved.selected)b.classList.add("wrong")});
-  $("feedback").textContent=saved.good?t("correct")+" +"+saved.points+" "+t("pts"):t("wrong")+q.answer;
+  $("feedback").textContent=saved.good?t("correct")+" +"+saved.points+" "+t("pts"):wrongFeedback(q);
   $("feedback").className="feedback "+(saved.good?"good":"bad");
   $("validateBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");$("nextBtn").textContent=t("continue");
  }
@@ -402,7 +413,7 @@ function validate(){
   if(b.dataset.answer===currentQuestion.answer)b.classList.add("correct");
   else if(b.dataset.answer===selected)b.classList.add("wrong");
  });
- $("feedback").textContent=good?t("correct")+" +"+points+" "+t("pts"):t("wrong")+currentQuestion.answer;
+ $("feedback").textContent=good?t("correct")+" +"+points+" "+t("pts"):wrongFeedback(currentQuestion);
  $("feedback").className="feedback "+(good?"good":"bad");
  $("validateBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");
  $("nextBtn").textContent=t("continue");
