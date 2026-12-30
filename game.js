@@ -406,13 +406,18 @@ function renderRankingRows(entries){
   person.append(name,detail);
   const metrics=document.createElement("span");metrics.className="ranking-metrics";
   const score=document.createElement("strong");score.className="ranking-score";score.textContent=(Number(entry.weekly_points)||0).toLocaleString(LOCALES[lang]||"fr-FR")+" "+rankingText("rankingPoints");
-  const prize=document.createElement("small");prize.className="ranking-reward";
+  const prize=document.createElement("span");prize.className="ranking-prize";
   const position=Number(entry.position)||0;
   const estimatedTokens=position===1?30:position===2?20:position===3?10:position>=4&&position<=10?5:0;
   const tokenWord=lang==="fr"?(estimatedTokens===1?"jeton":"jetons"):rankingText("rankingPrizeUnit");
-  prize.textContent=rankingText("rankingPrizeLabel")+": "+estimatedTokens+" "+tokenWord;
-  metrics.append(score,prize);
-  row.append(rank,avatar,person,metrics);list.appendChild(row);
+  const prizeLabel=document.createElement("small");prizeLabel.className="ranking-prize-label";prizeLabel.textContent=rankingText("rankingPrizeLabel");
+  const prizeValue=document.createElement("span");prizeValue.className="ranking-prize-value";
+  const coin=document.createElement("span");coin.className="dm-coin ranking-coin";coin.setAttribute("aria-hidden","true");coin.textContent="DM";
+  const amount=document.createElement("strong");amount.textContent=String(estimatedTokens);
+  const unit=document.createElement("small");unit.className="ranking-prize-unit";unit.textContent=tokenWord;
+  prizeValue.append(coin,amount,unit);prize.append(prizeLabel,prizeValue);
+  metrics.append(score);
+  row.append(rank,avatar,person,prize,metrics);list.appendChild(row);
  });
 }
 async function loadRanking(){
