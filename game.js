@@ -140,6 +140,10 @@ en:{title:"Account synchronisation",check:"Check synchronisation",upload:"Send t
 de:{title:"Kontosynchronisierung",check:"Synchronisierung prüfen",upload:"Diese Sicherung senden",download:"Online-Sicherung wiederherstellen",idle:"Melde dich an, um deine Daten zu prüfen.",checking:"Kontodaten werden geprüft…",noRemote:"Keine Online-Sicherung vorhanden. Du kannst die Daten dieses Geräts senden.",same:"Dieses Gerät und das Online-Konto enthalten dieselben Daten.",conflict:"Lokale und Online-Daten unterscheiden sich. Wähle, welche Version erhalten bleiben soll.",invalid:"Die Online-Sicherung ist nicht lesbar oder inkompatibel. Es wurden keine Daten geändert.",error:"Synchronisierung konnte nicht geprüft werden. Prüfe die Verbindung.",uploading:"Sicherung wird gesendet…",uploaded:"Sicherung gesendet. Deine Daten sind synchronisiert.",downloading:"Sicherung wird wiederhergestellt…",downloaded:"Sicherung wiederhergestellt. Eine lokale Sicherheitskopie wurde erstellt.",sizeError:"Die Sicherung ist zu groß zum Senden. Die lokale Kopie bleibt erhalten.",backupError:"Lokale Sicherheitskopie konnte nicht erstellt werden. Nichts wurde ersetzt.",revision:"Online-Version",confirmUpload:"Online-Sicherung durch die Daten dieses Geräts ersetzen?",confirmDownload:"Daten dieses Geräts durch die Online-Sicherung ersetzen? Zuvor wird eine lokale Sicherheitskopie erstellt."},
 es:{title:"Sincronización de la cuenta",check:"Comprobar sincronización",upload:"Enviar esta copia",download:"Restaurar copia en línea",idle:"Inicia sesión para comprobar tus datos.",checking:"Comprobando los datos de la cuenta…",noRemote:"No hay copia en línea. Puedes enviar los datos de este dispositivo.",same:"Este dispositivo y la cuenta en línea tienen los mismos datos.",conflict:"Los datos locales y en línea son diferentes. Elige cuál conservar.",invalid:"La copia en línea no se puede leer o no es compatible. No se han modificado datos.",error:"No se pudo comprobar la sincronización. Comprueba la conexión.",uploading:"Enviando copia…",uploaded:"Copia enviada. Tus datos están sincronizados.",downloading:"Restaurando copia…",downloaded:"Copia restaurada. Se ha conservado una copia local anterior.",sizeError:"La copia es demasiado grande para enviarla. La copia local permanece intacta.",backupError:"No se pudo crear una copia de seguridad local. No se ha sustituido nada.",revision:"Revisión en línea",confirmUpload:"¿Sustituir la copia en línea por los datos de este dispositivo?",confirmDownload:"¿Sustituir los datos de este dispositivo por la copia en línea? Primero se creará una copia de seguridad local."}
 };
+Object.assign(SYNC_COPY.fr,{local:"Sur cet appareil",online:"En ligne",levelLabel:"niveau",profileLabel:"pseudo",checkedAt:"contrôle effectué à",technicalError:"Détail technique :"});
+Object.assign(SYNC_COPY.en,{local:"On this device",online:"Online",levelLabel:"level",profileLabel:"username",checkedAt:"checked at",technicalError:"Technical detail:"});
+Object.assign(SYNC_COPY.de,{local:"Auf diesem Gerät",online:"Online",levelLabel:"Level",profileLabel:"Benutzername",checkedAt:"geprüft um",technicalError:"Technisches Detail:"});
+Object.assign(SYNC_COPY.es,{local:"En este dispositivo",online:"En línea",levelLabel:"nivel",profileLabel:"apodo",checkedAt:"comprobado a las",technicalError:"Detalle técnico:"});
 const syncText=key=>(SYNC_COPY[lang]&&SYNC_COPY[lang][key])||SYNC_COPY.en[key]||key;
 function renderSyncUI(){
  const panel=$("syncPanel");if(!panel)return;
@@ -167,6 +171,22 @@ function normalizedSyncPayload(payload){
  const normalizedProfile={name:typeof source.name==="string"?source.name.slice(0,20):"",avatar:AVATARS[source.avatar]?source.avatar:"man1",photo:typeof source.photo==="string"&&source.photo.startsWith("data:image/")?source.photo:""};
  return {data:normalizedData,profile:normalizedProfile};
 }
+function syncDeviceSummary(payload,label){
+ const campaign=payload&&payload.data&&payload.data.campaign||{};
+ const person=payload&&payload.profile&&typeof payload.profile.name==="string"&&payload.profile.name.trim()?payload.profile.name.trim():"—";
+ return syncText(label)+": "+syncText("levelLabel")+" "+(Number(campaign.level)||1)+", "+syncText("profileLabel")+" "+person;
+}
+function syncCheckedTime(){
+ return new Date().toLocaleTimeString(({fr:"fr-FR",en:"en-US",de:"de-DE",es:"es-ES"})[lang]||"fr-FR",{hour:"2-digit",minute:"2-digit"});
+}
+function syncTechnicalError(error){
+ const parts=[];
+ if(error&&error.code)parts.push("code "+String(error.code));
+ if(error&&error.message)parts.push(String(error.message));
+ if(error&&error.details)parts.push(String(error.details));
+ if(error&&error.hint)parts.push("hint: "+String(error.hint));
+ return syncText("technicalError")+" "+(parts.join(" — ")||"Unknown error").slice(0,320);
+}
 async function checkAccountSync(){
  if(!authUser||syncBusy)return;
  syncBusy=true;setSyncState("checking");
@@ -174,14 +194,19 @@ async function checkAccountSync(){
   const client=await loadSupabaseClient();
   const result=await client.from("account_sync").select("payload,revision,updated_at").eq("user_id",authUser.id).maybeSingle();
   if(result.error)throw result.error;
-  if(!result.data){syncRemotePayload=null;syncState={status:"noRemote",revision:null,updatedAt:null,detail:""}}
-  else{
+  const local=normalizedSyncPayload(localSyncPayload());
+  if(!result.data){
+   syncRemotePayload=null;
+   syncState={status:"noRemote",revision:null,updatedAt:null,detail:syncDeviceSummary(local,"local")+" · "+syncText("checkedAt")+" "+syncCheckedTime()};
+  }else{
    const remote=normalizedSyncPayload(result.data.payload);syncRemotePayload=remote;
-   const local=normalizedSyncPayload(localSyncPayload());
-   syncState={status:canonicalJSON(local)===canonicalJSON(remote)?"same":"conflict",revision:Number(result.data.revision),updatedAt:result.data.updated_at||null,detail:""};
+   const same=canonicalJSON(local)===canonicalJSON(remote);
+   const detail=syncDeviceSummary(local,"local")+" · "+syncDeviceSummary(remote,"online")+" · "+syncText("checkedAt")+" "+syncCheckedTime();
+   syncState={status:same?"same":"conflict",revision:Number(result.data.revision),updatedAt:result.data.updated_at||null,detail};
   }
- }catch(error){syncState={status:error&&error.message==="Invalid account backup"?"invalid":"error",revision:syncState.revision,updatedAt:syncState.updatedAt,detail:""}}
- finally{syncBusy=false;renderSyncUI()}
+ }catch(error){
+  syncState={status:error&&error.message==="Invalid account backup"?"invalid":"error",revision:syncState.revision,updatedAt:syncState.updatedAt,detail:syncTechnicalError(error)};
+ }finally{syncBusy=false;renderSyncUI()}
 }
 async function uploadLocalSync(){
  if(!authUser||syncBusy||!["noRemote","conflict"].includes(syncState.status))return;
