@@ -134,3 +134,11 @@
  .bottom-stats .stat-card{min-height:64px;padding:7px 9px}
  .streak-bonus-note{margin-top:4px;font-size:8px}
 }
+
+/* Version 20: consolidated profile/settings and five-tab navigation. */
+.bottom-nav{gap:0}
+.nav-item{flex:1;min-width:0;padding:0 1px}
+.nav-item small{font-size:9px;letter-spacing:-.1px}
+.settings-profile-section{margin-bottom:18px}
+.settings-profile-section .profile-card{margin-bottom:12px}
+@media(max-width:360px){.nav-item small{font-size:8px}.nav-item span{font-size:19px}}
