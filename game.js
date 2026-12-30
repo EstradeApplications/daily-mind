@@ -67,6 +67,11 @@ Object.assign(I18N.en,{rulesTitle:"Game rules",rulesContent:`<p><strong>The jour
 Object.assign(I18N.de,{rulesTitle:"Spielregeln",rulesContent:`<p><strong>Der Spielverlauf</strong><br>Daily Mind bietet bis zu 5.000 Level. Jedes Level besteht aus drei Aufgaben in dieser Reihenfolge: Beobachtung, Kopfrechnen und Logik. Du spielst in deinem eigenen Tempo, ohne Zeitlimit.</p><h3>Spielpunkte</h3><ul><li>Beobachtung: <strong>5 Punkte</strong> für eine richtige Antwort.</li><li>Kopfrechnen: <strong>10 Punkte</strong> für eine richtige Antwort.</li><li>Logik: <strong>15 Punkte</strong> für eine richtige Antwort.</li><li>Alle drei Aufgaben richtig lösen: <strong>10 Bonuspunkte</strong>.</li></ul><p>Ein perfektes Level bringt somit 40 Punkte. Punkte messen deinen persönlichen Fortschritt und werden nicht ausgegeben.</p><h3>Jetons und Guthaben</h3><p>Jetons sind die virtuelle Währung von Daily Mind. Sie sind von Punkten getrennt und werden im Kontoguthaben gespeichert. Für kumulierte Punktemeilensteine gibt es Jetons:</p><ul><li>100 Punkte: 5 Jetons</li><li>250 Punkte: 5 Jetons</li><li>500 Punkte: 8 Jetons</li><li>1.000 Punkte: 10 Jetons</li><li>2.000 Punkte: 12 Jetons</li><li>3.500 Punkte: 15 Jetons</li><li>5.000 Punkte: 20 Jetons</li><li>Ab 7.500 Punkten gibt es alle 2.500 Punkte weitere 25 Jetons, bis maximal 200.000 Punkte.</li></ul><p>Die tägliche Anmeldebelohnung läuft über 7 aufeinanderfolgende Tage: 1, 2, 3, 4, 5, 7 und 10 Jetons. Ein ausgelassener Tag setzt die Serie auf Tag eins zurück. Der Tageswechsel richtet sich nach der lokalen Zeitzone des Spielers.</p><h3>Spielhilfen</h3><p>Geplant sind 12 Jetons für das Anzeigen der richtigen Antwort und 8 Jetons für das Entfernen zweier falscher Antworten. Jetons werden nur bei tatsächlicher Nutzung abgezogen. Käufe benötigen eine Internetverbindung.</p><h3>Wöchentliche Rangliste</h3><p>Die Rangliste besteht aus Gruppen mit höchstens 30 echten Spielern; Gruppen dürfen unvollständig sein. Ranglistenpunkte werden durch abgeschlossene Level während der Woche gesammelt und sind von den Gesamtpunkten in der Statistik getrennt. Die geplante Ranglistenwoche beginnt montags um 00:00 UTC.</p><ul><li>1. Platz: 30 Jetons</li><li>2. Platz: 20 Jetons</li><li>3. Platz: 10 Jetons</li><li>Platz 4 bis 10: 5 Jetons</li><li>Platz 11 bis 30: keine Jetons</li></ul><p class="rules-note">Guthaben, Belohnungen und Spielhilfen werden schrittweise über den Onlinedienst aktiviert. Diese Regeln beschreiben das geplante System; die Verfügbarkeit hängt von der Aktivierung der zugehörigen Dienste ab.</p>`});
 Object.assign(I18N.es,{rulesTitle:"Reglas del juego",rulesContent:`<p><strong>El recorrido</strong><br>Daily Mind ofrece hasta 5.000 niveles. Cada nivel incluye tres pruebas, en este orden: observación, cálculo mental y lógica. Puedes jugar a tu ritmo, sin límite de tiempo obligatorio.</p><h3>Puntos de juego</h3><ul><li>Observación: <strong>5 puntos</strong> por una respuesta correcta.</li><li>Cálculo mental: <strong>10 puntos</strong> por una respuesta correcta.</li><li>Lógica: <strong>15 puntos</strong> por una respuesta correcta.</li><li>Acertar las tres pruebas: <strong>10 puntos extra</strong>.</li></ul><p>Un nivel perfecto suma 40 puntos. Los puntos miden tu progreso personal y no se gastan.</p><h3>Fichas y saldo</h3><p>Las fichas son la moneda virtual de Daily Mind. Son distintas de los puntos y se guardan en el saldo de la cuenta. Los hitos de puntos acumulados conceden fichas:</p><ul><li>100 puntos: 5 fichas</li><li>250 puntos: 5 fichas</li><li>500 puntos: 8 fichas</li><li>1.000 puntos: 10 fichas</li><li>2.000 puntos: 12 fichas</li><li>3.500 puntos: 15 fichas</li><li>5.000 puntos: 20 fichas</li><li>A partir de 7.500 puntos, 25 fichas adicionales cada 2.500 puntos, hasta 200.000 puntos.</li></ul><p>La recompensa diaria de conexión sigue un ciclo de 7 días consecutivos: 1, 2, 3, 4, 5, 7 y 10 fichas. Si se pierde un día, la racha vuelve al día uno. El nuevo día se calcula según la zona horaria local del jugador.</p><h3>Ayudas en el juego</h3><p>Los costes previstos son 12 fichas para revelar la respuesta correcta y 8 fichas para eliminar dos respuestas incorrectas. Solo se cobran cuando se utiliza realmente una ayuda. Las compras requieren conexión a Internet.</p><h3>Clasificación semanal</h3><p>La clasificación utiliza grupos de hasta 30 jugadores reales; los grupos pueden estar incompletos. Los puntos de clasificación se obtienen al completar niveles durante la semana y son distintos del total de puntos de las estadísticas. La semana de referencia prevista comienza el lunes a las 00:00 UTC.</p><ul><li>1.º puesto: 30 fichas</li><li>2.º puesto: 20 fichas</li><li>3.º puesto: 10 fichas</li><li>Del 4.º al 10.º: 5 fichas</li><li>Del 11.º al 30.º: ninguna ficha</li></ul><p class="rules-note">El saldo, las recompensas y las ayudas se activan progresivamente mediante el servicio en línea. Estas reglas describen el sistema previsto; su disponibilidad depende de la activación de los servicios correspondientes.</p>`});
 
+Object.assign(I18N.fr,{walletHistoryButton:"Historique",walletHistoryTitle:"Historique des jetons",walletHistoryLoading:"Chargement des transactions…",walletHistoryEmpty:"Aucune transaction pour le moment.",walletHistoryError:"Impossible de charger l’historique. Réessayez.",walletHistoryLogin:"Connectez-vous pour consulter l’historique de votre cagnotte.",walletHistoryOffline:"Une connexion Internet est nécessaire pour consulter l’historique.",walletHistoryMore:"Charger la suite",walletHistoryClose:"Fermer",walletHistoryDaily:"Récompense de connexion quotidienne",walletHistoryProgress:"Palier de progression",walletHistoryReveal:"Aide : bonne réponse",walletHistoryRemove:"Aide : retrait de deux erreurs",walletHistoryRanking:"Récompense de classement",walletHistoryOther:"Mouvement de jetons",walletHistoryBalance:"Solde après opération",walletHistoryDay:"Jour {day} sur 7",walletHistoryLevel:"Palier de {points} points"});
+Object.assign(I18N.en,{walletHistoryButton:"History",walletHistoryTitle:"Token history",walletHistoryLoading:"Loading transactions…",walletHistoryEmpty:"No transactions yet.",walletHistoryError:"Unable to load history. Please try again.",walletHistoryLogin:"Sign in to view your wallet history.",walletHistoryOffline:"An internet connection is required to view history.",walletHistoryMore:"Load more",walletHistoryClose:"Close",walletHistoryDaily:"Daily login reward",walletHistoryProgress:"Progress milestone",walletHistoryReveal:"Boost: reveal answer",walletHistoryRemove:"Boost: remove two wrong answers",walletHistoryRanking:"Leaderboard reward",walletHistoryOther:"Token transaction",walletHistoryBalance:"Balance after transaction",walletHistoryDay:"Day {day} of 7",walletHistoryLevel:"{points}-point milestone"});
+Object.assign(I18N.de,{walletHistoryButton:"Verlauf",walletHistoryTitle:"Jeton-Verlauf",walletHistoryLoading:"Transaktionen werden geladen…",walletHistoryEmpty:"Noch keine Transaktionen.",walletHistoryError:"Der Verlauf konnte nicht geladen werden. Bitte erneut versuchen.",walletHistoryLogin:"Melde dich an, um deinen Guthabenverlauf zu sehen.",walletHistoryOffline:"Zum Anzeigen des Verlaufs ist eine Internetverbindung erforderlich.",walletHistoryMore:"Mehr laden",walletHistoryClose:"Schließen",walletHistoryDaily:"Tägliche Anmeldebelohnung",walletHistoryProgress:"Fortschrittsmeilenstein",walletHistoryReveal:"Hilfe: Antwort anzeigen",walletHistoryRemove:"Hilfe: zwei falsche Antworten entfernen",walletHistoryRanking:"Ranglistenbelohnung",walletHistoryOther:"Jeton-Transaktion",walletHistoryBalance:"Guthaben nach Transaktion",walletHistoryDay:"Tag {day} von 7",walletHistoryLevel:"{points}-Punkte-Meilenstein"});
+Object.assign(I18N.es,{walletHistoryButton:"Historial",walletHistoryTitle:"Historial de fichas",walletHistoryLoading:"Cargando transacciones…",walletHistoryEmpty:"Todavía no hay transacciones.",walletHistoryError:"No se pudo cargar el historial. Inténtalo de nuevo.",walletHistoryLogin:"Inicia sesión para consultar el historial de tu saldo.",walletHistoryOffline:"Se necesita conexión a Internet para consultar el historial.",walletHistoryMore:"Cargar más",walletHistoryClose:"Cerrar",walletHistoryDaily:"Recompensa diaria de conexión",walletHistoryProgress:"Hito de progreso",walletHistoryReveal:"Ayuda: mostrar respuesta",walletHistoryRemove:"Ayuda: eliminar dos respuestas incorrectas",walletHistoryRanking:"Recompensa de clasificación",walletHistoryOther:"Movimiento de fichas",walletHistoryBalance:"Saldo después de la operación",walletHistoryDay:"Día {day} de 7",walletHistoryLevel:"Hito de {points} puntos"});
+
 let lang=localStorage.getItem("dm_lang")||"fr";
 if(!["fr","en","de","es"].includes(lang))lang="fr";
 const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
@@ -312,9 +317,60 @@ function renderWalletBalance(){
  if(node){const balance=Math.max(0,Number(walletState.balance)||0);node.textContent=balance+" "+(balance===1?t("tokenOne"):t("tokenMany"));}
  renderLoginRewardProgress();renderBonus();renderGameAids();
 }
+let walletHistoryOffset=0,walletHistoryHasMore=true,walletHistoryBusy=false;
+function walletHistoryDescription(item){
+ const meta=item.metadata&&typeof item.metadata==="object"?item.metadata:{};
+ if(item.transaction_type==="daily_login")return t("walletHistoryDaily")+" · "+t("walletHistoryDay").replace("{day}",String(meta.streak_day||"?"));
+ if(item.transaction_type==="progress_milestone")return t("walletHistoryProgress")+" · "+t("walletHistoryLevel").replace("{points}",Number(meta.milestone_points||item.reference_key).toLocaleString(LOCALES[lang]||"en-US"));
+ if(item.transaction_type==="boost_use")return meta.boost==="reveal_answer"?t("walletHistoryReveal"):meta.boost==="remove_two_wrong"?t("walletHistoryRemove"):t("walletHistoryOther");
+ if(item.transaction_type==="ranking_reward")return t("walletHistoryRanking");
+ return t("walletHistoryOther");
+}
+function renderWalletHistoryRows(rows,append=false){
+ const list=$("walletHistoryList");
+ if(!append)list.innerHTML="";
+ rows.forEach(item=>{
+  const row=document.createElement("article");row.className="wallet-history-row";
+  const copy=document.createElement("span");copy.className="wallet-history-copy";
+  const title=document.createElement("strong");title.textContent=walletHistoryDescription(item);
+  const meta=document.createElement("small");
+  const date=new Date(item.created_at);
+  meta.textContent=(Number.isNaN(date.getTime())?"":date.toLocaleString(LOCALES[lang]||"fr-FR",{dateStyle:"medium",timeStyle:"short"}))+" · "+t("walletHistoryBalance")+": "+Number(item.balance_after||0);
+  copy.append(title,meta);
+  const amount=document.createElement("strong");amount.className="wallet-history-amount "+(Number(item.amount)>=0?"is-credit":"is-debit");
+  const value=Number(item.amount)||0;amount.textContent=(value>0?"+":"")+value+" "+(Math.abs(value)===1?t("tokenOne"):t("tokenMany"));
+  row.append(copy,amount);list.append(row);
+ });
+}
+async function loadWalletHistory(reset=false){
+ const panel=$("walletHistoryPanel"),message=$("walletHistoryMessage"),more=$("walletHistoryMore");
+ if(walletHistoryBusy)return;
+ if(!authUser){message.textContent=t("walletHistoryLogin");more.classList.add("hidden");return}
+ if(!navigator.onLine){message.textContent=t("walletHistoryOffline");more.classList.add("hidden");return}
+ if(reset){walletHistoryOffset=0;walletHistoryHasMore=true;$("walletHistoryList").innerHTML=""}
+ walletHistoryBusy=true;message.textContent=t("walletHistoryLoading");more.disabled=true;
+ try{
+  const client=await loadSupabaseClient();
+  const response=await client.rpc("dm_get_wallet_history",{p_limit:30,p_offset:walletHistoryOffset});
+  if(response.error)throw response.error;
+  const rows=Array.isArray(response.data)?response.data:[];
+  renderWalletHistoryRows(rows,!reset);
+  walletHistoryOffset+=rows.length;walletHistoryHasMore=rows.length===30;
+  message.textContent=walletHistoryOffset===0?t("walletHistoryEmpty"):"";
+  more.classList.toggle("hidden",!walletHistoryHasMore);
+ }catch(error){
+  console.warn("Daily Mind wallet history unavailable:",error&&error.message?error.message:error);
+  message.textContent=t("walletHistoryError");more.classList.add("hidden");
+ }finally{walletHistoryBusy=false;more.disabled=false}
+}
+function toggleWalletHistory(open){
+ const panel=$("walletHistoryPanel"),button=$("walletHistoryBtn");
+ panel.classList.toggle("hidden",!open);button.setAttribute("aria-expanded",String(open));
+ if(open)loadWalletHistory(true);
+}
 function renderBonus(){
  const balance=Math.max(0,Number(walletState.balance)||0);
- $("bonusWalletLabel").textContent=t("bonusWalletLabel");$("bonusWalletBalance").textContent=balance+" "+(balance===1?t("tokenOne"):t("tokenMany"));
+ $("bonusWalletLabel").textContent=t("bonusWalletLabel");$("walletHistoryBtn").textContent=t("walletHistoryButton");$("walletHistoryTitle").textContent=t("walletHistoryTitle");$("walletHistoryMore").textContent=t("walletHistoryMore");$("walletHistoryClose").setAttribute("aria-label",t("walletHistoryClose"));$("bonusWalletBalance").textContent=balance+" "+(balance===1?t("tokenOne"):t("tokenMany"));
  $("bonusWalletStatus").textContent=!authUser?t("bonusStatusLogin"):!navigator.onLine?t("bonusStatusOffline"):t("bonusStatusConnected");
  $("bonusIntro").textContent=t("bonusIntro");$("bonusAidsHeading").textContent=t("bonusAidsHeading");
  $("bonusRevealTitle").textContent=t("bonusRevealTitle");$("bonusRevealDescription").textContent=t("bonusRevealDescription");$("bonusRemoveTitle").textContent=t("bonusRemoveTitle");$("bonusRemoveDescription").textContent=t("bonusRemoveDescription");
@@ -986,6 +1042,9 @@ $("brandHome").addEventListener("click",e=>{e.preventDefault();renderHome();show
 $("validateBtn").addEventListener("click",validate);$("nextBtn").addEventListener("click",next);
 $("aidRevealBtn").addEventListener("click",()=>useBoost("reveal_answer"));$("aidRemoveBtn").addEventListener("click",()=>useBoost("remove_two_wrong"));
 $("bonusSettingsBtn").addEventListener("click",()=>show("settings"));
+$("walletHistoryBtn").addEventListener("click",()=>toggleWalletHistory($("walletHistoryPanel").classList.contains("hidden")));
+$("walletHistoryClose").addEventListener("click",()=>toggleWalletHistory(false));
+$("walletHistoryMore").addEventListener("click",()=>loadWalletHistory(false));
 $("backBtn").addEventListener("click",()=>{renderHome();show("home")});
 $("resultHomeBtn").addEventListener("click",()=>{if(data.campaign.level<=MAX_LEVEL){beginLevel()}else{renderHome();show("home")}});
 $("homeNav").addEventListener("click",()=>{renderHome();show("home")});
