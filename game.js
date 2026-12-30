@@ -596,7 +596,7 @@ function ensureRun(){
  const c=data.campaign;
  if(c.level>MAX_LEVEL)return false;
  if(!c.run||c.run.level!==c.level){
-  c.run={level:c.level,index:0,difficulties:difficultiesForLevel(c.level),seed:Date.now()+"-"+Math.random().toString(36).slice(2),answers:[]};
+  c.run={level:c.level,index:0,difficulties:difficultiesForLevel(c.level),seed:Date.now()+"-"+Math.random().toString(36).slice(2),answers:[],pointsOrderVersion:2};
  }
  const run=c.run;
  run.answers=Array.isArray(run.answers)?run.answers:[];
