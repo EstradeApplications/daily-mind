@@ -57,7 +57,7 @@ function renderStats(){
   $("historyList").innerHTML=runs.length?runs.slice(0,10).map(a=>`<div class="history-line"><span>${new Intl.DateTimeFormat(lang==="fr"?"fr-FR":"en-US",{day:"numeric",month:"short",year:"numeric"}).format(dateObj(a.date))} · ${t("gameNumber")} ${a.number}</span><strong>${a.score} ${t("pts")}</strong></div>`).join(""):`<div class="empty-history">${t("empty")}</div>`;
  }
 function begin(which){
- mode=which;answers=[];practiceCount=0;progressionSessionScore=0;if(mode==="practice"){data.progression.sessions=(data.progression.sessions||0)+1;markActiveDay()}else markActiveDay();
+ mode=which;answers=[];practiceCount=0;progressionSessionScore=0;if(mode==="practice")data.progression.sessions=(data.progression.sessions||0)+1;
  startQuestion(0);
 }
 function startQuestion(index){
@@ -70,7 +70,7 @@ function startQuestion(index){
 function validate(){
  if(selected===null){$("feedback").textContent=t("choose");return}
  const good=selected===current.answer;let points=good?100:0; if(good&&current.index===0&&mode==="daily")points+=25; if(good&&current.index===1&&mode==="daily")points+=40; if(good&&current.index===2&&mode==="daily")points+=10;
- if(mode==="practice"){const reward=good?(getProgressLevel()===1?100:getProgressLevel()===2?150:200):0;points=reward;data.progression.answered=(data.progression.answered||0)+1;if(good){data.progression.correct=(data.progression.correct||0)+1;data.progression.points=(data.progression.points||0)+reward;progressionSessionScore+=reward;}data.progression.bestSession=Math.max(data.progression.bestSession||0,progressionSessionScore);markActiveDay();}answers.push({type:current.type,good,points});document.querySelectorAll(".answer-option").forEach(b=>{b.disabled=true;if(b.dataset.answer===current.answer)b.classList.add("correct");else if(b.dataset.answer===selected)b.classList.add("wrong")});
+ markActiveDay();if(mode==="practice"){const reward=good?(getProgressLevel()===1?100:getProgressLevel()===2?150:200):0;points=reward;data.progression.answered=(data.progression.answered||0)+1;if(good){data.progression.correct=(data.progression.correct||0)+1;data.progression.points=(data.progression.points||0)+reward;progressionSessionScore+=reward;}data.progression.bestSession=Math.max(data.progression.bestSession||0,progressionSessionScore);markActiveDay();}answers.push({type:current.type,good,points});document.querySelectorAll(".answer-option").forEach(b=>{b.disabled=true;if(b.dataset.answer===current.answer)b.classList.add("correct");else if(b.dataset.answer===selected)b.classList.add("wrong")});
  $("feedback").textContent=good?(t("correct")+(mode==="practice"?` ${t("earned")}${points} ${t("pts")}`:"")):t("wrong")+current.answer;$("feedback").className="feedback "+(good?"good":"bad");if(mode==="practice"){$("timerLabel").textContent=`${t("sessionLabel")} : ${progressionSessionScore} ${t("pts")}`;save()}$("validateBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");$("nextBtn").textContent=t("continue");
 }
 function next(){
