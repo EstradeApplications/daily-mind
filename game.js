@@ -69,7 +69,7 @@ function renderProfile(){
  });
 }
 function saveProfileName(){
- const value=$("profileName").value.trim().replace(/[\\u0000-\\u001f\\u007f]/g,"").slice(0,20);
+ const value=$("profileName").value.trim().replace(/[\x00-\x1F\x7F]/g,"").slice(0,20);
  if(!value){setProfileStatus(t("profileNameRequired"),true);return}
  profile.name=value;
  if(persistProfile()){renderProfile();setProfileStatus(t("profileSaved"))}
