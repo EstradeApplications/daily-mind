@@ -339,3 +339,16 @@
 .rules-content li{padding:2px 0}
 .rules-content strong{color:var(--navy)}
 .rules-content .rules-note{margin-top:17px;padding:11px 12px;border-radius:11px;background:#f4f1e9;color:#81775f;font-size:10px;line-height:1.55}
+
+/* v45 — compact persistent seven-day login reward tracker */
+.login-reward-strip{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;margin:0 0 9px;padding:9px 12px;border:1px solid rgba(17,28,50,.07);border-radius:14px;background:linear-gradient(110deg,#fff 0%,#fbfaf6 100%);box-shadow:0 3px 12px rgba(17,28,50,.045)}
+.login-reward-topline{display:flex;align-items:center;gap:8px;min-width:0}
+.login-reward-topline strong{font:800 11px Manrope,sans-serif;color:var(--navy);white-space:nowrap}
+.login-reward-topline>span{font-size:10px;font-weight:800;color:#98752f;white-space:nowrap}
+.login-reward-track{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.login-reward-step{height:6px;min-width:0;overflow:hidden;border-radius:8px;background:#eceae4;color:transparent;font-size:0;transition:background .2s}
+.login-reward-step.is-complete{background:linear-gradient(90deg,#f3d987,#c99a32)}
+.login-reward-step.is-final{border:1px solid #d5b66d}
+.login-reward-step.is-final.is-complete{border-color:#b98725}
+.login-reward-strip>small{grid-column:1/-1;font-size:9px;line-height:1.2;color:#8b93a0}
+@media(max-height:740px) and (max-width:600px){.login-reward-strip{padding:7px 10px;gap:5px 10px;margin-bottom:7px}.login-reward-track{gap:4px}.hero{padding-bottom:6px}.home-profile-card{margin-bottom:7px}.daily-progress{padding-top:12px;padding-bottom:11px}}
