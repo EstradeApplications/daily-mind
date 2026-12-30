@@ -47,6 +47,7 @@ declare
   v_now timestamptz := clock_timestamp();
   v_timezone text := trim(coalesce(p_timezone, ''));
   v_local_date date;
+  v_previous_local_date date;
   v_wallet public.dm_wallets%rowtype;
   v_streak smallint;
   v_reward integer;
@@ -74,9 +75,16 @@ begin
    where user_id = v_user_id
    for update;
 
+  -- Recalcule la date du dernier crédit dans le fuseau actuel : un voyage vers
+  -- l'ouest ne doit pas comparer deux dates provenant de fuseaux différents.
+  v_previous_local_date := case
+    when v_wallet.last_claimed_at is not null
+      then (v_wallet.last_claimed_at at time zone v_timezone)::date
+    else v_wallet.last_login_date
+  end;
+
   -- Si le fuseau change (voyage ou réglage manuel), impose un délai serveur de 20 h
-  -- depuis le dernier crédit. Dans le même fuseau, la date locale suffit :
-  -- cela évite de bloquer une connexion juste après minuit.
+  -- depuis le dernier crédit. Dans le même fuseau, la date locale suffit.
   if v_wallet.last_claimed_at is not null
      and v_timezone <> v_wallet.timezone_name
      and v_now < v_wallet.last_claimed_at + interval '20 hours' then
@@ -93,8 +101,8 @@ begin
 
   -- Un seul crédit par date locale et par compte, même depuis plusieurs appareils.
   -- Une date identique ou antérieure ne peut pas créer un second crédit.
-  if v_wallet.last_login_date is not null
-     and v_local_date <= v_wallet.last_login_date then
+  if v_previous_local_date is not null
+     and v_local_date <= v_previous_local_date then
     return jsonb_build_object(
       'claimed', false,
       'reason', 'already_claimed_or_timezone_not_advanced',
@@ -105,7 +113,7 @@ begin
     );
   end if;
 
-  if v_wallet.last_login_date = v_local_date - 1 then
+  if v_previous_local_date = v_local_date - 1 then
     if v_wallet.login_streak >= 7 then
       v_streak := 1;
     else
