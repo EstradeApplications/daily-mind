@@ -1,6 +1,6 @@
 # DAILY MIND — prototype PWA
 
-Application web progressive (PWA) en français, anglais, allemand et espagnol. Parcours de 5 000 niveaux, avec profil local ; le service en ligne est encore à mettre en place.
+Application web progressive (PWA) en français, anglais, allemand et espagnol. Parcours de 5 000 niveaux, profil personnel et synchronisation contrôlée du compte via Supabase.
 
 ## Fichiers
 - `index.html` : structure de l'application
