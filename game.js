@@ -224,6 +224,7 @@ function applyLanguage(){
 }
 $("langBtn").addEventListener("click",()=>{lang=lang==="fr"?"en":"fr";localStorage.setItem("dm_lang",lang);applyLanguage();if(screen==="game"&&currentQuestion)startQuestion()});
 $("dailyPlayBtn").addEventListener("click",beginLevel);
+$("brandHome").addEventListener("click",e=>{e.preventDefault();renderHome();show("home")});
 $("validateBtn").addEventListener("click",validate);$("nextBtn").addEventListener("click",next);
 $("backBtn").addEventListener("click",()=>{renderHome();show("home")});
 $("resultHomeBtn").addEventListener("click",()=>{if(data.campaign.level<=MAX_LEVEL){beginLevel()}else{renderHome();show("home")}});
