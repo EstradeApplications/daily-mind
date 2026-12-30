@@ -425,3 +425,45 @@
 
 /* Progress milestone status */
 #bonusProgressStatus{color:#98752f;font-weight:700}
+
+
+/* v50 — écran de jeu compact : conserver les actions principales à l'écran */
+@media(max-height:850px) and (max-width:600px){
+  #gameScreen.screen{padding-top:8px;padding-bottom:8px}
+  #gameScreen .back-btn{margin-bottom:8px}
+  #gameScreen .game-heading{gap:9px;margin:7px 0 10px}
+  #gameScreen .game-icon{width:42px;height:42px;border-radius:12px;font-size:21px}
+  #gameScreen .game-heading h1{font-size:21px}
+  #gameScreen .game-heading p{font-size:10px}
+  #gameScreen .question-card{padding:11px 11px 10px;border-radius:15px}
+  #gameScreen .question-text{font-size:16px;line-height:1.3;margin:13px 0 9px}
+  #gameScreen .question-visual{min-height:28px;margin:0 0 10px;font-size:21px;line-height:1.2}
+  #gameScreen .game-aids{margin:0 0 8px;padding:7px 8px;border-radius:10px}
+  #gameScreen .game-aids-heading{margin-bottom:5px}
+  #gameScreen .game-aids-heading strong{font-size:9px}
+  #gameScreen .game-aids-heading small{font-size:7px}
+  #gameScreen .game-aids-actions{gap:5px}
+  #gameScreen .aid-btn{gap:5px;padding:5px 6px;border-radius:8px}
+  #gameScreen .aid-symbol{width:20px;height:20px;flex-basis:20px;font-size:12px}
+  #gameScreen .aid-copy{gap:1px}
+  #gameScreen .aid-copy strong{font-size:8px}
+  #gameScreen .aid-copy small{font-size:7px}
+  #gameScreen .answer-area{gap:6px}
+  #gameScreen .answer-option{min-height:39px;padding:8px 7px;font-size:12px;border-radius:9px}
+  #gameScreen .answer-option.selected{padding:7px 6px}
+  #gameScreen .feedback{min-height:18px;margin:7px 0 2px;font-size:10px}
+  #gameScreen #validateBtn,#gameScreen #nextBtn{padding:10px 12px;margin-top:3px;font-size:12px}
+  #gameScreen .game-footnote{margin-top:7px;font-size:9px}
+}
+@media(max-height:700px) and (max-width:600px){
+  #gameScreen .game-heading{margin:5px 0 7px}
+  #gameScreen .game-icon{width:36px;height:36px}
+  #gameScreen .question-card{padding:9px}
+  #gameScreen .question-text{margin:9px 0 6px;font-size:15px}
+  #gameScreen .question-visual{min-height:22px;margin-bottom:7px;font-size:19px}
+  #gameScreen .game-aids{padding:6px 7px;margin-bottom:6px}
+  #gameScreen .aid-btn{padding:4px 5px}
+  #gameScreen .answer-option{min-height:35px;padding:6px;font-size:11px}
+  #gameScreen .feedback{min-height:16px;margin:5px 0 1px}
+  #gameScreen #validateBtn,#gameScreen #nextBtn{padding:8px 10px}
+}
