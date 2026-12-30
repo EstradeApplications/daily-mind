@@ -142,3 +142,15 @@
 .settings-profile-section{margin-bottom:18px}
 .settings-profile-section .profile-card{margin-bottom:12px}
 @media(max-width:360px){.nav-item small{font-size:8px}.nav-item span{font-size:19px}}
+
+/* Version 26 — authentification Supabase */
+.auth-card{display:block;align-items:initial;gap:0;padding:18px;margin:12px 0}
+.auth-heading h2{font:700 15px Manrope;color:var(--navy);margin:0 0 6px}
+.auth-heading p,.auth-help{font-size:11px;line-height:1.5;color:#858d9a;margin:0 0 13px}
+.auth-status{min-height:20px;margin:12px 0 14px;padding:9px 10px;border-radius:10px;background:#f2f0e9;color:var(--navy);font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.auth-status.error{background:#fbefed;color:var(--red)}
+.auth-password-label{margin-top:13px}
+.auth-action-btn{margin-top:14px}
+.auth-secondary-btn{margin:9px auto 0;padding:7px 10px}
+.auth-help{margin:13px 0 0}
+.auth-card input:disabled,.auth-card button:disabled{opacity:.55;cursor:wait}
