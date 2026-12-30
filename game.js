@@ -138,6 +138,7 @@ const SUPABASE_URL="https://ekqyitjmghuzzfgxrdlr.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_P307wz10fw0oCddQ5OZWpA_gjTxKNNQ";
 const APP_REDIRECT_URL="https://estradeapplications.github.io/daily-mind/";
 let supabaseClient=null,supabaseLoadPromise=null,authUser=null,authStatusKey="authStarting",authStatusDetail="";
+let walletState={balance:0,streak:0,last_login_date:null,timezone:null},walletBusy=false,walletAttemptedUser=null;
 let syncState={status:"idle",revision:null,updatedAt:null,detail:""},syncRemotePayload=null,syncBusy=false;
 const SYNC_COPY={
 fr:{title:"Synchronisation du compte",check:"Vérifier la synchronisation",upload:"Envoyer cette sauvegarde",download:"Récupérer la sauvegarde en ligne",idle:"Connectez-vous pour vérifier vos données.",checking:"Vérification des données du compte…",noRemote:"Aucune sauvegarde en ligne. Vous pouvez envoyer les données de cet appareil.",same:"Cet appareil et le compte en ligne possèdent les mêmes données.",conflict:"Les données locales et en ligne sont différentes. Choisissez laquelle conserver.",invalid:"La sauvegarde en ligne est illisible ou incompatible. Aucune donnée n'a été modifiée.",error:"Impossible de vérifier la synchronisation. Vérifiez votre connexion puis réessayez.",uploading:"Envoi de la sauvegarde…",uploaded:"Sauvegarde envoyée. Vos données sont synchronisées.",downloading:"Récupération de la sauvegarde…",downloaded:"Sauvegarde récupérée. Une copie locale précédente a été conservée.",sizeError:"La sauvegarde est trop volumineuse pour être envoyée. Votre copie locale reste intacte.",backupError:"Impossible de créer une copie de sécurité locale. Rien n’a été remplacé.",revision:"Révision en ligne",confirmUpload:"Remplacer la sauvegarde en ligne par les données de cet appareil ?",confirmDownload:"Remplacer les données de cet appareil par la sauvegarde en ligne ? Une copie de sécurité locale sera créée avant le remplacement."},
@@ -290,13 +291,62 @@ async function loadSupabaseClient(){
   supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const sessionResult=await supabaseClient.auth.getSession();if(sessionResult.error)throw sessionResult.error;
   authUser=sessionResult.data.session?sessionResult.data.session.user:null;
-  supabaseClient.auth.onAuthStateChange((_event,session)=>{authUser=session?session.user:null;authStatusKey=authUser?"authConnected":"authNotConnected";authStatusDetail="";renderAuthUI();if(authUser&&screen==="settings")checkAccountSync()});
+  supabaseClient.auth.onAuthStateChange((event,session)=>{authUser=session?session.user:null;authStatusKey=authUser?"authConnected":"authNotConnected";authStatusDetail="";renderAuthUI();if(authUser&&event==="SIGNED_IN"){checkAccountSync();refreshWalletAndClaim()}if(!authUser){walletAttemptedUser=null;walletState={balance:0,streak:0,last_login_date:null,timezone:null};renderWalletBalance()}});
  }
  return supabaseClient;
 }
+function renderWalletBalance(){
+ const node=$("homeWalletBalance");if(!node)return;
+ const balance=Math.max(0,Number(walletState.balance)||0);
+ node.textContent=balance+" "+(balance===1?t("tokenOne"):t("tokenMany"));
+}
+function closeDailyReward(){
+ $("dailyRewardModal").classList.add("hidden");
+}
+function showDailyReward(info){
+ const reward=Math.max(0,Number(info.reward)||0),streak=Math.max(1,Math.min(7,Number(info.streak)||1));
+ $("dailyRewardTitle").textContent=t("dailyRewardTitle");
+ $("dailyRewardIntro").textContent=t("dailyRewardIntro");
+ $("dailyRewardAmount").textContent="+"+reward+" "+(reward===1?t("tokenOne"):t("tokenMany"));
+ $("dailyRewardDay").textContent=t("dailyRewardDay").replace("{day}",String(streak));
+ $("dailyRewardBalanceLabel").textContent=t("dailyRewardBalance");
+ $("dailyRewardBalance").textContent=Math.max(0,Number(info.balance)||0)+" "+(Number(info.balance)===1?t("tokenOne"):t("tokenMany"));
+ $("dailyRewardCloseBtn").textContent=t("dailyRewardClose");
+ $("dailyRewardModal").classList.remove("hidden");
+ $("dailyRewardCloseBtn").focus();
+}
+async function refreshWalletAndClaim(){
+ if(!authUser||walletBusy||walletAttemptedUser===authUser.id)return;
+ const userId=authUser.id;walletAttemptedUser=userId;walletBusy=true;
+ try{
+  const client=await loadSupabaseClient();
+  const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
+  const claim=await client.rpc("dm_claim_daily_login",{p_timezone:timezone});
+  if(claim.error)throw claim.error;
+  const claimInfo=claim.data||{};
+  if(claimInfo.claimed){
+   walletState={balance:Number(claimInfo.balance)||0,streak:Number(claimInfo.streak)||0,last_login_date:claimInfo.local_date||null,timezone:claimInfo.timezone||timezone};
+   renderWalletBalance();
+   showDailyReward(claimInfo);
+  }
+  const status=await client.rpc("dm_get_wallet_status");
+  if(status.error)throw status.error;
+  const info=status.data||{};
+  walletState={balance:Number(info.balance)||0,streak:Number(info.streak)||0,last_login_date:info.last_login_date||null,timezone:info.timezone||timezone};
+  renderWalletBalance();
+  if(claimInfo.claimed){
+   $("dailyRewardBalance").textContent=walletState.balance+" "+(walletState.balance===1?t("tokenOne"):t("tokenMany"));
+  }
+ }catch(error){
+  console.warn("Daily Mind wallet unavailable:",error&&error.message?error.message:error);
+ }finally{
+  walletBusy=false;
+ }
+}
+
 async function initializeAuth(){
  renderAuthUI();
- try{await loadSupabaseClient();setAuthStatus(authUser?"authConnected":"authNotConnected");if(authUser)await checkAccountSync()}
+ try{await loadSupabaseClient();setAuthStatus(authUser?"authConnected":"authNotConnected");if(authUser){await checkAccountSync();await refreshWalletAndClaim()}}
  catch(error){setAuthStatus("authUnavailable",error&&error.message?error.message:"")}
 }
 async function performAuth(action){
@@ -336,9 +386,9 @@ function renderRankingLabels(){
  $("rankingRules").textContent=rankingText("rankingRules");
 }
 function rankingDateRange(weekStart){
- const start=new Date(weekStart+"T12:00:00+04:00"),end=new Date(start.getTime()+6*86400000);
+ const start=new Date(weekStart+"T00:00:00Z"),end=new Date(start.getTime()+6*86400000);
  const locale=LOCALES[lang]||"fr-FR";
- const fmt=d=>new Intl.DateTimeFormat(locale,{day:"numeric",month:"short"}).format(d);
+ const fmt=d=>new Intl.DateTimeFormat(locale,{day:"numeric",month:"short",timeZone:"UTC"}).format(d);
  return fmt(start)+" – "+fmt(end);
 }
 function renderRankingRows(entries){
@@ -425,6 +475,11 @@ async function submitWeeklyScore(level,points){
   if(screen==="ranking")await loadRanking();
  }catch(error){}
 }
+
+Object.assign(I18N.fr,{walletLabel:"Cagnotte",tokenOne:"jeton",tokenMany:"jetons",dailyRewardTitle:"Votre récompense quotidienne",dailyRewardIntro:"Merci pour votre fidélité !",dailyRewardDay:"Jour {day} sur 7",dailyRewardBalance:"Votre cagnotte",dailyRewardClose:"Continuer"});
+Object.assign(I18N.en,{walletLabel:"Wallet",tokenOne:"token",tokenMany:"tokens",dailyRewardTitle:"Your daily reward",dailyRewardIntro:"Thanks for coming back!",dailyRewardDay:"Day {day} of 7",dailyRewardBalance:"Your wallet",dailyRewardClose:"Continue"});
+Object.assign(I18N.de,{walletLabel:"Guthaben",tokenOne:"Jeton",tokenMany:"Jetons",dailyRewardTitle:"Deine tägliche Belohnung",dailyRewardIntro:"Schön, dass du wieder da bist!",dailyRewardDay:"Tag {day} von 7",dailyRewardBalance:"Dein Guthaben",dailyRewardClose:"Weiter"});
+Object.assign(I18N.es,{walletLabel:"Monedero",tokenOne:"ficha",tokenMany:"fichas",dailyRewardTitle:"Tu recompensa diaria",dailyRewardIntro:"¡Gracias por volver!",dailyRewardDay:"Día {day} de 7",dailyRewardBalance:"Tu monedero",dailyRewardClose:"Continuar"});
 
 const LOCALES={fr:"fr-FR",en:"en-US",de:"de-DE",es:"es-ES"};
 function freshData(){return {days:{},practice:0,activityDays:{},campaign:{level:1,points:0,todayPoints:0,todayKey:dateKey,completedLevels:0,history:[],run:null}}}
@@ -657,6 +712,7 @@ function closeCalendar(){
 }
 function renderHome(){
  const c=data.campaign,run=c.run;
+ renderWalletBalance();
  $("progressValue").textContent=(run?run.answers.length:0)+"/3";
  $("todayScore").textContent=c.todayPoints||0;
  $("progressBar").style.width=((run?run.answers.length:0)/3*100)+"%";
