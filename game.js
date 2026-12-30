@@ -583,7 +583,8 @@ function makeQuestion(type,difficulty,seed){
  }
  return {type:"speed",title:"speed",subtitle:"speedSub",icon:"×",prompt:t("promptSpeed"),visual,answer:String(answer),options:optionsFor(answer,r,Math.max(7,Math.floor(Math.abs(answer)*.18)))};
 }
-const TYPES=["logic","observe","speed"];
+const TYPES=["observe","speed","logic"];
+const POINTS_BY_TYPE={observe:5,speed:10,logic:15};
 function difficultiesForLevel(level){
  if(level<=100){
   const isHard=((level*37)%100)<20;
@@ -600,8 +601,14 @@ function ensureRun(){
  const run=c.run;
  run.answers=Array.isArray(run.answers)?run.answers:[];
  run.difficulties=Array.isArray(run.difficulties)&&run.difficulties.length===3?run.difficulties:difficultiesForLevel(c.level);
- run.index=Math.max(0,Math.min(2,Number.isInteger(run.index)?run.index:0));
- while(run.index<3&&run.answers[run.index])run.index++;
+ if(run.pointsOrderVersion!==2){
+  const previousTypes=["logic","observe","speed"],previousAnswers=run.answers,previousDifficulties=run.difficulties;
+  run.answers=TYPES.map(type=>previousAnswers.find(answer=>answer&&answer.type===type)||null);
+  run.difficulties=TYPES.map(type=>previousDifficulties[previousTypes.indexOf(type)]||"easy");
+  run.pointsOrderVersion=2;
+ }
+ run.index=run.answers.findIndex(answer=>!answer);
+ if(run.index<0)run.index=3;
  save();
  return true;
 }
@@ -655,7 +662,7 @@ function renderHome(){
  $("progressBar").style.width=((run?run.answers.length:0)/3*100)+"%";
  $("challengeList").innerHTML=TYPES.map((type,i)=>{
   const done=!!(run&&run.answers[i]);
-  return '<div class="challenge-row '+(done?"done":"")+'"><span class="challenge-symbol">'+(["∑","◈","×"][i])+'</span><span class="challenge-info"><strong>'+t(type)+'</strong><small>'+t(type+"Sub")+'</small></span><span class="challenge-check '+(done?"checked":"")+'" aria-label="'+(done?t("finished"):"")+'">'+(done?"✓":"")+'</span></div>';
+  return '<div class="challenge-row '+(done?"done":"")+'"><span class="challenge-symbol">'+(["◈","×","∑"][i])+'</span><span class="challenge-info"><strong>'+t(type)+'</strong><small>'+t(type+"Sub")+'</small></span><span class="challenge-check '+(done?"checked":"")+'" aria-label="'+(done?t("finished"):"")+'">'+(done?"✓":"")+'</span></div>';
  }).join("");
  $("streakValue").innerHTML=getStreak()+' <span>🔥</span>';
  $("bestValue").textContent=c.points.toLocaleString(lang==="fr"?"fr-FR":"en-US");
@@ -713,7 +720,7 @@ function validate(){
  if(selected===null){$("feedback").textContent=t("choose");return}
  const run=data.campaign.run,index=run.index,difficulty=run.difficulties[index];
  const good=selected===currentQuestion.answer;
- const points=good?(difficulty==="easy"?100:difficulty==="medium"?150:200):0;
+ const points=good?POINTS_BY_TYPE[currentQuestion.type]:0;
  run.answers[index]={type:currentQuestion.type,difficulty:difficulty,good:good,points:points,selected:selected};
  data.campaign.points+=points;data.campaign.todayPoints+=points;
  markActiveDay();save();
@@ -731,7 +738,7 @@ function completeLevel(){
  const c=data.campaign,run=c.run;
  const correct=run.answers.filter(x=>x.good).length;
  const baseScore=run.answers.reduce((sum,x)=>sum+x.points,0);
- const bonus=correct===3?50:0;
+ const bonus=correct===3?10:0;
  c.points+=bonus;c.todayPoints+=bonus;
  c.completedLevels++;c.history.push({level:run.level,score:baseScore+bonus,date:dateKey,correct:correct});
  c.history=c.history.slice(-100);
