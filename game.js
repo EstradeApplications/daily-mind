@@ -24,10 +24,10 @@ const I18N = {
  }
 };
 
-Object.assign(I18N.fr,{profileNameLabel:"Votre pseudo",profileNamePlaceholder:"Choisissez un pseudo",profileSave:"Enregistrer le pseudo",profileSaved:"Profil enregistré.",profileChooseAvatar:"Choisissez votre avatar",profilePhoto:"Importer une photo personnelle",profilePhotoHint:"La photo est redimensionnée et conservée uniquement sur cet appareil.",profilePhotoError:"Impossible de charger cette image.",profilePhotoTooLarge:"Image trop volumineuse (8 Mo maximum).",profileDefault:"Votre profil",profileNameRequired:"Saisissez un pseudo.",avatarMan1:"Homme 1",avatarMan2:"Homme 2",avatarWoman1:"Femme 1",avatarWoman2:"Femme 2",avatarDog:"Chien",avatarCat:"Chat"});
-Object.assign(I18N.en,{profileNameLabel:"Your username",profileNamePlaceholder:"Choose a username",profileSave:"Save username",profileSaved:"Profile saved.",profileChooseAvatar:"Choose your avatar",profilePhoto:"Upload a personal photo",profilePhotoHint:"Your photo is resized and stored only on this device.",profilePhotoError:"Unable to load this image.",profilePhotoTooLarge:"Image is too large (8 MB maximum).",profileDefault:"Your profile",profileNameRequired:"Enter a username.",avatarMan1:"Man 1",avatarMan2:"Man 2",avatarWoman1:"Woman 1",avatarWoman2:"Woman 2",avatarDog:"Dog",avatarCat:"Cat"});
-Object.assign(I18N.de,{profileNameLabel:"Dein Benutzername",profileNamePlaceholder:"Benutzernamen wählen",profileSave:"Benutzernamen speichern",profileSaved:"Profil gespeichert.",profileChooseAvatar:"Wähle deinen Avatar",profilePhoto:"Eigenes Foto hochladen",profilePhotoHint:"Dein Foto wird verkleinert und nur auf diesem Gerät gespeichert.",profilePhotoError:"Dieses Bild kann nicht geladen werden.",profilePhotoTooLarge:"Das Bild ist zu groß (maximal 8 MB).",profileDefault:"Dein Profil",profileNameRequired:"Gib einen Benutzernamen ein.",avatarMan1:"Mann 1",avatarMan2:"Mann 2",avatarWoman1:"Frau 1",avatarWoman2:"Frau 2",avatarDog:"Hund",avatarCat:"Katze"});
-Object.assign(I18N.es,{profileNameLabel:"Tu apodo",profileNamePlaceholder:"Elige un apodo",profileSave:"Guardar apodo",profileSaved:"Perfil guardado.",profileChooseAvatar:"Elige tu avatar",profilePhoto:"Importar una foto personal",profilePhotoHint:"La foto se reduce y se guarda únicamente en este dispositivo.",profilePhotoError:"No se puede cargar esta imagen.",profilePhotoTooLarge:"La imagen es demasiado grande (máximo 8 MB).",profileDefault:"Tu perfil",profileNameRequired:"Introduce un apodo.",avatarMan1:"Hombre 1",avatarMan2:"Hombre 2",avatarWoman1:"Mujer 1",avatarWoman2:"Mujer 2",avatarDog:"Perro",avatarCat:"Gato"});
+Object.assign(I18N.fr,{profileHomeCaption:"Votre espace personnel",profileNameLabel:"Votre pseudo",profileNamePlaceholder:"Choisissez un pseudo",profileSave:"Enregistrer le pseudo",profileSaved:"Profil enregistré.",profileChooseAvatar:"Choisissez votre avatar",profilePhoto:"Importer une photo personnelle",profilePhotoHint:"La photo est redimensionnée et conservée uniquement sur cet appareil.",profilePhotoError:"Impossible de charger cette image.",profilePhotoTooLarge:"Image trop volumineuse (8 Mo maximum).",profileDefault:"Votre profil",profileNameRequired:"Saisissez un pseudo.",avatarMan1:"Homme 1",avatarMan2:"Homme 2",avatarWoman1:"Femme 1",avatarWoman2:"Femme 2",avatarDog:"Chien",avatarCat:"Chat"});
+Object.assign(I18N.en,{profileHomeCaption:"Your personal space",profileNameLabel:"Your username",profileNamePlaceholder:"Choose a username",profileSave:"Save username",profileSaved:"Profile saved.",profileChooseAvatar:"Choose your avatar",profilePhoto:"Upload a personal photo",profilePhotoHint:"Your photo is resized and stored only on this device.",profilePhotoError:"Unable to load this image.",profilePhotoTooLarge:"Image is too large (8 MB maximum).",profileDefault:"Your profile",profileNameRequired:"Enter a username.",avatarMan1:"Man 1",avatarMan2:"Man 2",avatarWoman1:"Woman 1",avatarWoman2:"Woman 2",avatarDog:"Dog",avatarCat:"Cat"});
+Object.assign(I18N.de,{profileHomeCaption:"Dein persönlicher Bereich",profileNameLabel:"Dein Benutzername",profileNamePlaceholder:"Benutzernamen wählen",profileSave:"Benutzernamen speichern",profileSaved:"Profil gespeichert.",profileChooseAvatar:"Wähle deinen Avatar",profilePhoto:"Eigenes Foto hochladen",profilePhotoHint:"Dein Foto wird verkleinert und nur auf diesem Gerät gespeichert.",profilePhotoError:"Dieses Bild kann nicht geladen werden.",profilePhotoTooLarge:"Das Bild ist zu groß (maximal 8 MB).",profileDefault:"Dein Profil",profileNameRequired:"Gib einen Benutzernamen ein.",avatarMan1:"Mann 1",avatarMan2:"Mann 2",avatarWoman1:"Frau 1",avatarWoman2:"Frau 2",avatarDog:"Hund",avatarCat:"Katze"});
+Object.assign(I18N.es,{profileHomeCaption:"Tu espacio personal",profileNameLabel:"Tu apodo",profileNamePlaceholder:"Elige un apodo",profileSave:"Guardar apodo",profileSaved:"Perfil guardado.",profileChooseAvatar:"Elige tu avatar",profilePhoto:"Importar una foto personal",profilePhotoHint:"La foto se reduce y se guarda únicamente en este dispositivo.",profilePhotoError:"No se puede cargar esta imagen.",profilePhotoTooLarge:"La imagen es demasiado grande (máximo 8 MB).",profileDefault:"Tu perfil",profileNameRequired:"Introduce un apodo.",avatarMan1:"Hombre 1",avatarMan2:"Hombre 2",avatarWoman1:"Mujer 1",avatarWoman2:"Mujer 2",avatarDog:"Perro",avatarCat:"Gato"});
 
 let lang=localStorage.getItem("dm_lang")||"fr";
 if(!["fr","en","de","es"].includes(lang))lang="fr";
@@ -58,6 +58,10 @@ function renderProfile(){
  $("profilePhotoBtn").textContent=t("profilePhoto");
  $("profilePhotoHint").textContent=t("profilePhotoHint");
  $("accountWelcome").textContent=profile.name||t("profileDefault");
+ $("homeProfileName").textContent=profile.name||t("profileDefault");
+ $("homeProfileCaption").textContent=t("profileHomeCaption");
+ const homeAvatar=$("homeProfileAvatar");homeAvatar.replaceChildren();
+ if(profile.photo){const homeImg=document.createElement("img");homeImg.src=profile.photo;homeImg.alt="";homeAvatar.appendChild(homeImg)}else{homeAvatar.textContent=AVATARS[profile.avatar]||AVATARS.man1}
  const preview=$("accountAvatarPreview");
  preview.replaceChildren();
  if(profile.photo){const img=document.createElement("img");img.src=profile.photo;img.alt=t("profilePhoto");preview.appendChild(img)}
@@ -209,9 +213,7 @@ function renderHome(){
  }).join("");
  $("streakValue").innerHTML=getStreak()+' <span>🔥</span>';
  $("bestValue").textContent=c.points.toLocaleString(lang==="fr"?"fr-FR":"en-US");
- $("levelHeadline").textContent=c.level>MAX_LEVEL?t("levelComplete"):t("level")+" "+c.level+" / "+MAX_LEVEL;
- $("levelProgressText").textContent=c.completedLevels+" / "+MAX_LEVEL;
- $("levelProgressBar").style.width=(c.completedLevels/MAX_LEVEL*100)+"%";
+ $("levelHeadline").textContent=t("level")+" "+c.level;
  $("dailyPlayBtn").textContent=run?t("resume"):t("play");
  $("dailyPlayBtn").disabled=c.level>MAX_LEVEL;
  $("streakBonusText").textContent=t("dailyBonus");
@@ -237,7 +239,7 @@ function startQuestion(){
  selected=null;
  const q=makeQuestion(type,difficulty,run.seed+"-"+run.level+"-"+index);
  currentQuestion=q;
- $("gameModeLabel").textContent=t("level")+" "+run.level+" / "+MAX_LEVEL;
+ $("gameModeLabel").textContent=t("level")+" "+run.level;
  $("levelPill").textContent=t(difficulty);
  $("gameIcon").textContent=q.icon;$("gameTitle").textContent=t(q.title);$("gameSubtitle").textContent=t(q.subtitle);
  $("questionCounter").textContent=t("question")+" "+(index+1)+" "+t("of")+" 3";
@@ -318,6 +320,7 @@ $("validateBtn").addEventListener("click",validate);$("nextBtn").addEventListene
 $("backBtn").addEventListener("click",()=>{renderHome();show("home")});
 $("resultHomeBtn").addEventListener("click",()=>{if(data.campaign.level<=MAX_LEVEL){beginLevel()}else{renderHome();show("home")}});
 $("homeNav").addEventListener("click",()=>{renderHome();show("home")});
+$("homeProfileShortcut").addEventListener("click",()=>show("account"));
 $("statsNav").addEventListener("click",()=>{renderStats();show("stats")});
 $("accountNav").addEventListener("click",()=>show("account"));
 $("profileSaveBtn").addEventListener("click",saveProfileName);
