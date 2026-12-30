@@ -345,7 +345,7 @@ async function claimProgressRewards(){
 }
 async function refreshBonusWallet(){
  if(!authUser){renderBonus();return}
- try{const client=await loadSupabaseClient(),status=await client.rpc("dm_get_wallet_status");if(status.error)throw status.error;const info=status.data||{};walletState={balance:Number(info.balance)||0,streak:Number(info.streak)||0,last_login_date:info.last_login_date||null,timezone:info.timezone||null};renderWalletBalance()}
+ try{const client=await loadSupabaseClient(),status=await client.rpc("dm_get_wallet_status");if(status.error)throw status.error;const info=status.data||{};walletState={balance:Number(info.balance)||0,streak:Number(info.streak)||0,last_login_date:info.last_login_date||null,timezone:info.timezone||null};renderWalletBalance();await claimProgressRewards()}
  catch(error){$("bonusWalletStatus").textContent=t("bonusStatusOffline");console.warn("Daily Mind bonus wallet unavailable:",error&&error.message?error.message:error)}
 }
 function renderGameAids(){
@@ -1066,7 +1066,7 @@ $("importBtn").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(({fr:"Remplacer la progression et le profil actuels par cette sauvegarde ?",en:"Replace current progress and profile with this backup?",de:"Den aktuellen Fortschritt und das Profil durch diese Sicherung ersetzen?",es:"¿Sustituir el progreso y el perfil actuales por esta copia?"})[lang])){data=normalizeImportedData(backup.data);save();if(backup.profile&&typeof backup.profile==="object"){profile={name:typeof backup.profile.name==="string"?backup.profile.name.slice(0,20):"",avatar:AVATARS[backup.profile.avatar]?backup.profile.avatar:"man1",photo:typeof backup.profile.photo==="string"&&backup.profile.photo.startsWith("data:image/")?backup.profile.photo:""};persistProfile();renderProfile()}renderHome();renderStats();if(screen==="ranking")loadRanking();alert(({fr:"Progression et profil restaurés.",en:"Progress and profile restored.",de:"Fortschritt und Profil wiederhergestellt.",es:"Progreso y perfil restaurados."})[lang])}}catch(err){alert(({fr:"Fichier de sauvegarde invalide.",en:"Invalid backup file.",de:"Ungültige Sicherungsdatei.",es:"Archivo de copia de seguridad no válido."})[lang])}finally{$("importFile").value=""}};reader.readAsText(file)});
 applyLanguage();show("home");initializeAuth();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(refreshDateState()){renderHome();renderStats()}if(authUser&&screen==="settings")checkAccountSync()}});
-window.addEventListener("online",()=>{renderBonus();renderGameAids();if(authUser&&screen==="settings")checkAccountSync()});
+window.addEventListener("online",()=>{renderBonus();renderGameAids();if(authUser){refreshBonusWallet();if(screen==="settings")checkAccountSync()}});
 window.addEventListener("offline",()=>{renderBonus();renderGameAids()});
 window.addEventListener("focus",()=>{if(refreshDateState()){renderHome();renderStats()}});
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
