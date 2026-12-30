@@ -23,9 +23,86 @@ const I18N = {
   tag:"El juego de ingenio",today:"TU RECORRIDO",welcome:"Una mente despierta.<br><em>Un nivel tras otro.</em>",intro:"Tres pruebas para completar cada nivel.",progress:"PROGRESO DEL NIVEL",score:"PUNTOS DE HOY",streak:"RACHA DIARIA",days:"días seguidos",best:"PUNTUACIÓN TOTAL",alltime:"desde el comienzo",home:"Juego",stats:"Estadísticas",back:"Volver",level:"NIVEL",of:"DE",logic:"Lógica",logicSub:"Descubrir la secuencia",observe:"Observación",observeSub:"Encontrar el elemento distinto",speed:"Cálculo mental",speedSub:"Resolver la operación",question:"PRUEBA",easy:"FÁCIL",medium:"INTERMEDIO",hard:"DIFÍCIL",time:"A TU RITMO",validate:"Comprobar respuesta",continue:"Continuar",choose:"Elige una respuesta para continuar.",correct:"¡Correcto!",wrong:"No exactamente. La respuesta correcta es ",points:"PUNTOS",levelDone:"NIVEL COMPLETADO",great:"¡Bien hecho!",levelText:"Has superado este nivel. El siguiente está desbloqueado.",nextLevel:"SIGUIENTE NIVEL",resultHome:"Volver al recorrido",journey:"TU RECORRIDO",statsTitle:"Estadísticas",played:"DÍAS JUGADOS",total:"PUNTOS TOTALES",bestDay:"NIVEL ACTUAL",currentStreak:"RACHA ACTUAL",history:"Últimos niveles completados",empty:"Tu historial aparecerá aquí.",reset:"Restablecer mis datos",confirm:"¿Borrar todo el progreso y las puntuaciones?",play:"JUGAR",resume:"CONTINUAR",finished:"COMPLETADO",dailyBonus:"La racha diaria es una bonificación motivadora.",levelComplete:"1.000 NIVELES COMPLETADOS",campaignDone:"¡Enhorabuena! Has completado el recorrido inicial.",bonus:"Bonificación de nivel",dayLabel:"Hoy",pts:"pts.",promptLogic:"¿Qué número completa esta secuencia?",promptObserve:"¿Qué símbolo es diferente de los demás?",promptSpeed:"¿Cuánto es:",historyLevel:"Nivel",globalProgress:"PROGRESO GLOBAL",account:"Cuenta",accountEyebrow:"ESPACIO PERSONAL",accountIntro:"Crea tu perfil para personalizar tu experiencia.",accountLocalTitle:"Perfil en este dispositivo",accountLocalText:"La creación del apodo y la elección del avatar estarán disponibles en el siguiente paso.",accountConnectTitle:"Iniciar sesión",accountConnectText:"El acceso con Google, Facebook y correo electrónico se preparará después de configurar el perfil.",settings:"Ajustes",settingsEyebrow:"APLICACIÓN",settingsGeneralTitle:"Preferencias generales",settingsGeneralText:"Las preferencias de la aplicación se reunirán aquí.",legalTitle:"Información legal",legalText:"Los avisos legales se integrarán en este apartado."
  }
 };
+
+Object.assign(I18N.fr,{profileNameLabel:"Votre pseudo",profileNamePlaceholder:"Choisissez un pseudo",profileSave:"Enregistrer le pseudo",profileSaved:"Profil enregistré.",profileChooseAvatar:"Choisissez votre avatar",profilePhoto:"Importer une photo personnelle",profilePhotoHint:"La photo est redimensionnée et conservée uniquement sur cet appareil.",profilePhotoError:"Impossible de charger cette image.",profilePhotoTooLarge:"Image trop volumineuse (8 Mo maximum).",profileDefault:"Votre profil",profileNameRequired:"Saisissez un pseudo.",avatarMan1:"Homme 1",avatarMan2:"Homme 2",avatarWoman1:"Femme 1",avatarWoman2:"Femme 2",avatarDog:"Chien",avatarCat:"Chat"});
+Object.assign(I18N.en,{profileNameLabel:"Your username",profileNamePlaceholder:"Choose a username",profileSave:"Save username",profileSaved:"Profile saved.",profileChooseAvatar:"Choose your avatar",profilePhoto:"Upload a personal photo",profilePhotoHint:"Your photo is resized and stored only on this device.",profilePhotoError:"Unable to load this image.",profilePhotoTooLarge:"Image is too large (8 MB maximum).",profileDefault:"Your profile",profileNameRequired:"Enter a username.",avatarMan1:"Man 1",avatarMan2:"Man 2",avatarWoman1:"Woman 1",avatarWoman2:"Woman 2",avatarDog:"Dog",avatarCat:"Cat"});
+Object.assign(I18N.de,{profileNameLabel:"Dein Benutzername",profileNamePlaceholder:"Benutzernamen wählen",profileSave:"Benutzernamen speichern",profileSaved:"Profil gespeichert.",profileChooseAvatar:"Wähle deinen Avatar",profilePhoto:"Eigenes Foto hochladen",profilePhotoHint:"Dein Foto wird verkleinert und nur auf diesem Gerät gespeichert.",profilePhotoError:"Dieses Bild kann nicht geladen werden.",profilePhotoTooLarge:"Das Bild ist zu groß (maximal 8 MB).",profileDefault:"Dein Profil",profileNameRequired:"Gib einen Benutzernamen ein.",avatarMan1:"Mann 1",avatarMan2:"Mann 2",avatarWoman1:"Frau 1",avatarWoman2:"Frau 2",avatarDog:"Hund",avatarCat:"Katze"});
+Object.assign(I18N.es,{profileNameLabel:"Tu apodo",profileNamePlaceholder:"Elige un apodo",profileSave:"Guardar apodo",profileSaved:"Perfil guardado.",profileChooseAvatar:"Elige tu avatar",profilePhoto:"Importar una foto personal",profilePhotoHint:"La foto se reduce y se guarda únicamente en este dispositivo.",profilePhotoError:"No se puede cargar esta imagen.",profilePhotoTooLarge:"La imagen es demasiado grande (máximo 8 MB).",profileDefault:"Tu perfil",profileNameRequired:"Introduce un apodo.",avatarMan1:"Hombre 1",avatarMan2:"Hombre 2",avatarWoman1:"Mujer 1",avatarWoman2:"Mujer 2",avatarDog:"Perro",avatarCat:"Gato"});
+
 let lang=localStorage.getItem("dm_lang")||"fr";
 if(!["fr","en","de","es"].includes(lang))lang="fr";
 const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+const PROFILE_STORE="dailyMind_profile_v1";
+const AVATARS={man1:"👨🏻",man2:"🧔🏻",woman1:"👩🏻",woman2:"👩🏽",dog:"🐶",cat:"🐱"};
+function loadProfile(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(PROFILE_STORE)||"{}");
+  return {name:typeof saved.name==="string"?saved.name.slice(0,20):"",avatar:AVATARS[saved.avatar]?saved.avatar:"man1",photo:typeof saved.photo==="string"&&saved.photo.startsWith("data:image/")?saved.photo:""};
+ }catch(e){return {name:"",avatar:"man1",photo:""}}
+}
+let profile=loadProfile();
+function persistProfile(){
+ try{localStorage.setItem(PROFILE_STORE,JSON.stringify(profile));return true}
+ catch(e){setProfileStatus(t("profilePhotoError"),true);return false}
+}
+function setProfileStatus(message,error=false){
+ const el=$("profileStatus");if(!el)return;el.textContent=message;el.classList.toggle("error",error);
+}
+function renderProfile(){
+ if(!$("profileName"))return;
+ $("profileName").value=profile.name;
+ $("profileName").placeholder=t("profileNamePlaceholder");
+ $("profileNameLabel").textContent=t("profileNameLabel");
+ $("profileSaveBtn").textContent=t("profileSave");
+ $("profileChooseAvatar").textContent=t("profileChooseAvatar");
+ $("profilePhotoBtn").textContent=t("profilePhoto");
+ $("profilePhotoHint").textContent=t("profilePhotoHint");
+ $("accountWelcome").textContent=profile.name||t("profileDefault");
+ const preview=$("accountAvatarPreview");
+ preview.replaceChildren();
+ if(profile.photo){const img=document.createElement("img");img.src=profile.photo;img.alt=t("profilePhoto");preview.appendChild(img)}
+ else{preview.textContent=AVATARS[profile.avatar]||AVATARS.man1}
+ document.querySelectorAll(".avatar-option").forEach(button=>{
+  const id=button.dataset.avatar;button.classList.toggle("active",!profile.photo&&id===profile.avatar);
+  button.setAttribute("aria-pressed",String(!profile.photo&&id===profile.avatar));
+  button.setAttribute("aria-label",t("avatar"+id.charAt(0).toUpperCase()+id.slice(1)));
+ });
+}
+function saveProfileName(){
+ const value=$("profileName").value.trim().replace(/[\\u0000-\\u001f\\u007f]/g,"").slice(0,20);
+ if(!value){setProfileStatus(t("profileNameRequired"),true);return}
+ profile.name=value;
+ if(persistProfile()){renderProfile();setProfileStatus(t("profileSaved"))}
+}
+function chooseProfileAvatar(id){
+ if(!AVATARS[id])return;
+ profile.avatar=id;profile.photo="";
+ if(persistProfile()){renderProfile();setProfileStatus(t("profileSaved"))}
+}
+function importProfilePhoto(file){
+ if(!file)return;
+ if(!file.type.startsWith("image/")){setProfileStatus(t("profilePhotoError"),true);return}
+ if(file.size>8*1024*1024){setProfileStatus(t("profilePhotoTooLarge"),true);return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const image=new Image();
+  image.onload=()=>{
+   const scale=Math.min(1,320/Math.max(image.width,image.height));
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+   const ctx=canvas.getContext("2d");ctx.drawImage(image,0,0,canvas.width,canvas.height);
+   try{
+    profile.photo=canvas.toDataURL("image/jpeg",0.78);
+    if(persistProfile()){renderProfile();setProfileStatus(t("profileSaved"))}
+   }catch(e){setProfileStatus(t("profilePhotoError"),true)}
+  };
+  image.onerror=()=>setProfileStatus(t("profilePhotoError"),true);
+  image.src=reader.result;
+ };
+ reader.onerror=()=>setProfileStatus(t("profilePhotoError"),true);
+ reader.readAsDataURL(file);
+}
+
 const LOCALES={fr:"fr-FR",en:"en-US",de:"de-DE",es:"es-ES"};
 function freshData(){return {days:{},practice:0,activityDays:{},campaign:{level:1,points:0,todayPoints:0,todayKey:dateKey,completedLevels:0,history:[],run:null}}}
 function loadData(){
@@ -227,7 +304,7 @@ function applyLanguage(){
  $("tagline").textContent=t("tag");$("todayLabel").textContent=t("today");$("welcomeTitle").innerHTML=t("welcome");$("welcomeText").textContent=t("intro");
  $("progressLabel").textContent=t("progress");$("scoreLabel").textContent=t("score");$("streakLabel").textContent=t("streak");$("streakCaption").textContent=t("days");
  $("bestLabel").textContent=t("best");$("bestCaption").textContent=t("alltime");
- $("navHome").textContent=t("home");$("navStats").textContent=t("stats");$("navAccount").textContent=t("account");$("navSettings").textContent=t("settings");$("accountEyebrow").textContent=t("accountEyebrow");$("accountTitle").textContent=t("account");$("accountWelcome").textContent=t("account");$("accountIntro").textContent=t("accountIntro");$("accountLocalTitle").textContent=t("accountLocalTitle");$("accountLocalText").textContent=t("accountLocalText");$("accountConnectTitle").textContent=t("accountConnectTitle");$("accountConnectText").textContent=t("accountConnectText");$("settingsEyebrow").textContent=t("settingsEyebrow");$("settingsTitle").textContent=t("settings");$("settingsGeneralTitle").textContent=t("settingsGeneralTitle");$("settingsGeneralText").textContent=t("settingsGeneralText");$("legalTitle").textContent=t("legalTitle");$("legalText").textContent=t("legalText");$("globalProgressLabel").textContent=t("globalProgress");$("backText").textContent=t("back");
+ $("navHome").textContent=t("home");renderProfile();$("navStats").textContent=t("stats");$("navAccount").textContent=t("account");$("navSettings").textContent=t("settings");$("accountEyebrow").textContent=t("accountEyebrow");$("accountTitle").textContent=t("account");$("accountWelcome").textContent=t("account");$("accountIntro").textContent=t("accountIntro");$("accountLocalTitle").textContent=t("accountLocalTitle");$("accountLocalText").textContent=t("accountLocalText");$("accountConnectTitle").textContent=t("accountConnectTitle");$("accountConnectText").textContent=t("accountConnectText");$("settingsEyebrow").textContent=t("settingsEyebrow");$("settingsTitle").textContent=t("settings");$("settingsGeneralTitle").textContent=t("settingsGeneralTitle");$("settingsGeneralText").textContent=t("settingsGeneralText");$("legalTitle").textContent=t("legalTitle");$("legalText").textContent=t("legalText");$("globalProgressLabel").textContent=t("globalProgress");$("backText").textContent=t("back");
  $("validateBtn").textContent=t("validate");$("resultEyebrow").textContent=t("levelDone");$("pointsWord").textContent=t("points");
  $("resultHomeBtn").textContent=data.campaign.level>MAX_LEVEL?t("resultHome"):t("nextLevel");
  $("statsBackText").textContent=t("back");$("statsEyebrow").textContent=t("journey");$("statsTitle").textContent=t("statsTitle");
@@ -243,6 +320,12 @@ $("resultHomeBtn").addEventListener("click",()=>{if(data.campaign.level<=MAX_LEV
 $("homeNav").addEventListener("click",()=>{renderHome();show("home")});
 $("statsNav").addEventListener("click",()=>{renderStats();show("stats")});
 $("accountNav").addEventListener("click",()=>show("account"));
+$("profileSaveBtn").addEventListener("click",saveProfileName);
+$("profileName").addEventListener("keydown",e=>{if(e.key==="Enter")saveProfileName()});
+$("avatarGrid").addEventListener("click",e=>{const button=e.target.closest(".avatar-option");if(button)chooseProfileAvatar(button.dataset.avatar)});
+$("profilePhotoBtn").addEventListener("click",()=>$("profilePhotoInput").click());
+$("profilePhotoInput").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(file)importProfilePhoto(file);e.target.value=""});
+
 $("settingsNav").addEventListener("click",()=>show("settings"));
 $("statsBackBtn").addEventListener("click",()=>{renderHome();show("home")});
 $("resetBtn").addEventListener("click",()=>{if(confirm(t("confirm"))){data=freshData();save();renderHome();renderStats()}});
