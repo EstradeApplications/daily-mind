@@ -303,7 +303,7 @@ async function loadSupabaseClient(){
   supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const sessionResult=await supabaseClient.auth.getSession();if(sessionResult.error)throw sessionResult.error;
   authUser=sessionResult.data.session?sessionResult.data.session.user:null;
-  supabaseClient.auth.onAuthStateChange((event,session)=>{authUser=session?session.user:null;authStatusKey=authUser?"authConnected":"authNotConnected";authStatusDetail="";renderAuthUI();if(authUser&&event==="SIGNED_IN"){checkAccountSync();refreshWalletAndClaim()}if(!authUser){walletAttemptedUser=null;walletState={balance:0,streak:0,last_login_date:null,timezone:null};renderWalletBalance()}});
+  supabaseClient.auth.onAuthStateChange((event,session)=>{authUser=session?session.user:null;authStatusKey=authUser?"authConnected":"authNotConnected";authStatusDetail="";renderAuthUI();if(authUser&&event==="SIGNED_IN"){checkAccountSync();refreshWalletAndClaim()}if(!authUser){walletAttemptedUser=null;progressRewardsReady=false;walletState={balance:0,streak:0,last_login_date:null,timezone:null};renderWalletBalance()}});
  }
  return supabaseClient;
 }
@@ -1047,6 +1047,7 @@ async function resetPlayerProgress(){
   if(!result.data||result.data.reset!==true)throw new Error("The server did not confirm the reset");
   data=freshData();save();
   walletState={balance:0,streak:0,last_login_date:null,timezone:null};
+  progressRewardsReady=false;
   walletAttemptedUser=authUser.id;
   syncRemotePayload=normalizedSyncPayload(localSyncPayload());
   syncState={status:"same",revision:syncState.revision===null?null:syncState.revision+1,updatedAt:new Date().toISOString(),detail:""};
