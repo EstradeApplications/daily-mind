@@ -312,3 +312,16 @@
 .ranking-metrics{display:flex;flex:0 0 auto;min-width:88px;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
 .ranking-reward{font-size:9px;line-height:1.25;color:#8b6b2e;font-weight:800;white-space:normal}
 .ranking-score{max-width:none}
+
+
+/* Version 40 — jeton visuel centré dans chaque ligne du classement */
+.ranking-row{gap:7px}
+.ranking-prize{display:flex;flex:0 0 76px;min-width:76px;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.ranking-prize-label{font-size:8px;line-height:1.15;color:#9299a4;white-space:nowrap}
+.ranking-prize-value{display:flex;align-items:center;justify-content:center;gap:4px;color:#8b6b2e}
+.ranking-coin{width:20px;height:20px;flex:0 0 20px;font-size:7px}
+.ranking-prize-value strong{font-size:13px;font-weight:900;line-height:1}
+.ranking-prize-unit{font-size:8px;color:#8b6b2e}
+.ranking-metrics{flex:0 0 auto;min-width:62px;align-items:flex-end}
+.ranking-score{font-size:10px;max-width:70px}
+@media(max-width:380px){.ranking-row{gap:5px;padding:9px 6px}.ranking-prize{flex-basis:64px;min-width:64px}.ranking-prize-label{font-size:7px}.ranking-prize-unit{font-size:7px}.ranking-score{font-size:9px}}
