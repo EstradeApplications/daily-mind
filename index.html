@@ -141,7 +141,18 @@
           <p class="profile-photo-hint" id="profilePhotoHint">La photo est redimensionnée et conservée uniquement sur cet appareil.</p>
           <p class="profile-status" id="profileStatus" aria-live="polite"></p>
         </div>
-        <div class="card account-card"><div><h2 id="accountConnectTitle">Connexion</h2><p id="accountConnectText">Les connexions Google, Facebook et e-mail seront préparées après la mise en place du profil.</p></div></div></div>
+        <div class="card account-card auth-card">
+          <div class="auth-heading"><h2 id="authTitle">Compte Daily Mind</h2><p id="authIntro">Connectez-vous pour préparer votre compte.</p></div>
+          <p class="auth-status" id="authStatus" aria-live="polite">Préparation de la connexion…</p>
+          <label class="profile-field-label" for="authEmail" id="authEmailLabel">Adresse e-mail</label>
+          <input id="authEmail" class="profile-name-input" type="email" maxlength="254" autocomplete="email" placeholder="nom@exemple.fr">
+          <label class="profile-field-label auth-password-label" for="authPassword" id="authPasswordLabel">Mot de passe</label>
+          <input id="authPassword" class="profile-name-input" type="password" minlength="8" autocomplete="current-password" placeholder="••••••••">
+          <button type="button" class="primary-btn auth-action-btn" id="authSignInBtn">Se connecter</button>
+          <button type="button" class="text-btn auth-secondary-btn" id="authSignUpBtn">Créer un compte</button>
+          <button type="button" class="text-btn auth-secondary-btn hidden" id="authSignOutBtn">Se déconnecter</button>
+          <p class="auth-help" id="authHelp">La synchronisation sera activée dans une prochaine étape.</p>
+        </div></div>
         <div class="card account-card"><h2 id="settingsGeneralTitle">Préférences générales</h2><p id="settingsGeneralText">Les paramètres de l’application seront regroupés ici.</p></div>
         <div class="card account-card"><h2 id="legalTitle">Informations légales</h2><p id="legalText">Les mentions légales seront intégrées dans cet espace.</p></div>
       </section>
@@ -165,6 +176,6 @@
     </nav>
     <footer><span>DAILY MIND</span><span>THINK A LITTLE EVERY DAY</span></footer>
   </div>
-  <script src="game.js?v=25"></script>
+  <script src="game.js?v=26"></script>
 </body>
 </html>
