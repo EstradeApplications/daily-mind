@@ -8,6 +8,7 @@ create table if not exists public.dm_wallets (
   balance integer not null default 0 check (balance >= 0),
   timezone_name text not null,
   last_login_date date,
+  last_claimed_at timestamptz,
   login_streak smallint not null default 0 check (login_streak between 0 and 7),
   updated_at timestamptz not null default now()
 );
@@ -73,9 +74,25 @@ begin
    where user_id = v_user_id
    for update;
 
+  -- Si le fuseau change (voyage ou réglage manuel), impose un délai serveur de 20 h
+  -- depuis le dernier crédit. Dans le même fuseau, la date locale suffit :
+  -- cela évite de bloquer une connexion juste après minuit.
+  if v_wallet.last_claimed_at is not null
+     and v_timezone <> v_wallet.timezone_name
+     and v_now < v_wallet.last_claimed_at + interval '20 hours' then
+    return jsonb_build_object(
+      'claimed', false,
+      'reason', 'timezone_change_cooldown',
+      'balance', v_wallet.balance,
+      'streak', v_wallet.login_streak,
+      'local_date', v_wallet.last_login_date,
+      'timezone', v_wallet.timezone_name,
+      'retry_after', v_wallet.last_claimed_at + interval '20 hours'
+    );
+  end if;
+
   -- Un seul crédit par date locale et par compte, même depuis plusieurs appareils.
-  -- Un changement de fuseau n'est accepté que si sa date locale a avancé ;
-  -- une date identique ou antérieure ne peut donc pas créer un second crédit.
+  -- Une date identique ou antérieure ne peut pas créer un second crédit.
   if v_wallet.last_login_date is not null
      and v_local_date <= v_wallet.last_login_date then
     return jsonb_build_object(
@@ -133,6 +150,7 @@ begin
      set balance = v_new_balance,
          timezone_name = v_timezone,
          last_login_date = v_local_date,
+         last_claimed_at = v_now,
          login_streak = v_streak,
          updated_at = v_now
    where user_id = v_user_id;
@@ -179,6 +197,7 @@ begin
     'balance', v_wallet.balance,
     'streak', v_wallet.login_streak,
     'last_login_date', v_wallet.last_login_date,
+    'last_claimed_at', v_wallet.last_claimed_at,
     'timezone', v_wallet.timezone_name
   );
 end;
