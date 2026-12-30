@@ -284,7 +284,7 @@ async function loadSupabaseClient(){
   supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const sessionResult=await supabaseClient.auth.getSession();if(sessionResult.error)throw sessionResult.error;
   authUser=sessionResult.data.session?sessionResult.data.session.user:null;
-  supabaseClient.auth.onAuthStateChange((_event,session)=>{authUser=session?session.user:null;authStatusKey=authUser?"authConnected":"authNotConnected";authStatusDetail="";renderAuthUI()});
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{authUser=session?session.user:null;authStatusKey=authUser?"authConnected":"authNotConnected";authStatusDetail="";renderAuthUI();if(authUser&&screen==="settings")checkAccountSync()});
  }
  return supabaseClient;
 }
@@ -706,7 +706,8 @@ $("exportBtn").addEventListener("click",()=>{save();const blob=new Blob([JSON.st
 $("importBtn").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(({fr:"Remplacer la progression et le profil actuels par cette sauvegarde ?",en:"Replace current progress and profile with this backup?",de:"Den aktuellen Fortschritt und das Profil durch diese Sicherung ersetzen?",es:"¿Sustituir el progreso y el perfil actuales por esta copia?"})[lang])){data=normalizeImportedData(backup.data);save();if(backup.profile&&typeof backup.profile==="object"){profile={name:typeof backup.profile.name==="string"?backup.profile.name.slice(0,20):"",avatar:AVATARS[backup.profile.avatar]?backup.profile.avatar:"man1",photo:typeof backup.profile.photo==="string"&&backup.profile.photo.startsWith("data:image/")?backup.profile.photo:""};persistProfile();renderProfile()}renderHome();renderStats();alert(({fr:"Progression et profil restaurés.",en:"Progress and profile restored.",de:"Fortschritt und Profil wiederhergestellt.",es:"Progreso y perfil restaurados."})[lang])}}catch(err){alert(({fr:"Fichier de sauvegarde invalide.",en:"Invalid backup file.",de:"Ungültige Sicherungsdatei.",es:"Archivo de copia de seguridad no válido."})[lang])}finally{$("importFile").value=""}};reader.readAsText(file)});
 applyLanguage();show("home");
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&refreshDateState()){renderHome();renderStats()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(refreshDateState()){renderHome();renderStats()}if(authUser&&screen==="settings")checkAccountSync()}});
+window.addEventListener("online",()=>{if(authUser&&screen==="settings")checkAccountSync()});
 window.addEventListener("focus",()=>{if(refreshDateState()){renderHome();renderStats()}});
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
 let deferredPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").classList.remove("hidden")});
