@@ -49,6 +49,11 @@ Object.assign(I18N.de,{authTitle:"Daily Mind-Konto",authIntro:"Melde dich an, um
 Object.assign(I18N.es,{authTitle:"Cuenta Daily Mind",authIntro:"Inicia sesión para preparar la copia de seguridad de tu cuenta en varios dispositivos.",authEmail:"Correo electrónico",authPassword:"Contraseña",authSignIn:"Iniciar sesión",authSignUp:"Crear cuenta",authSignOut:"Cerrar sesión",authStarting:"Preparando el acceso…",authNotConnected:"No has iniciado sesión.",authConnected:"Sesión iniciada como",authCheckEmail:"Cuenta creada. Revisa tu correo y confirma la dirección antes de iniciar sesión.",authEmailRequired:"Introduce una dirección de correo válida.",authPasswordRequired:"Introduce tu contraseña.",authPasswordShort:"La contraseña debe tener al menos 8 caracteres.",authWorking:"Espera un momento…",authError:"No se pudo iniciar sesión:",authUnavailable:"El servicio de acceso no está disponible. Comprueba tu conexión e inténtalo de nuevo.",authHelp:"Las cuentas nuevas requieren confirmación por correo electrónico. La sincronización del progreso se activará en una próxima etapa."});
 
 Object.assign(I18N.es,{ranking:"Clasificación",bonusTab:"Bonos",rankingEyebrow:"RECORRIDO EN COMUNIDAD",rankingTitle:"Clasificación semanal",rankingComingTitle:"Próximamente",rankingIntro:"La clasificación semanal se activará cuando esté configurado el servicio en línea.",bonusEyebrow:"RECOMPENSAS",bonusTitle:"Bonos y ayudas",bonusComingTitle:"Próximamente",bonusIntro:"Las monedas virtuales y las ayudas del juego se activarán cuando esté configurado el servicio en línea."});
+Object.assign(I18N.fr,{rankingEyebrow:"PARCOURS COLLECTIF",rankingTitle:"Classement hebdomadaire",rankingWeek:"Semaine",rankingGroup:"Groupe",rankingParticipants:"participants",rankingJoin:"Rejoindre le classement",rankingRefresh:"Actualiser",rankingNeedLogin:"Connectez-vous à votre compte Daily Mind pour participer au classement.",rankingNeedProfile:"Choisissez d’abord un pseudo dans votre profil pour rejoindre le classement.",rankingNotJoined:"Vous ne participez pas encore au classement de cette semaine.",rankingLoading:"Chargement du classement…",rankingError:"Impossible de charger le classement. Vérifiez votre connexion puis réessayez.",rankingJoined:"Vous participez au classement de cette semaine.",rankingEmpty:"Aucun participant pour le moment.",rankingPoints:"points",rankingLevels:"niveaux terminés",rankingRules:"Les groupes accueillent jusqu’à 30 joueurs réels. Un nouveau classement commence chaque lundi, selon l’heure de La Réunion.",rankingMe:"Vous"});
+Object.assign(I18N.en,{rankingEyebrow:"COMMUNITY JOURNEY",rankingTitle:"Weekly ranking",rankingWeek:"Week",rankingGroup:"Group",rankingParticipants:"participants",rankingJoin:"Join the ranking",rankingRefresh:"Refresh",rankingNeedLogin:"Sign in to your Daily Mind account to take part in the ranking.",rankingNeedProfile:"Choose a username in your profile before joining the ranking.",rankingNotJoined:"You have not joined this week's ranking yet.",rankingLoading:"Loading ranking…",rankingError:"Could not load the ranking. Check your connection and try again.",rankingJoined:"You are taking part in this week's ranking.",rankingEmpty:"No participants yet.",rankingPoints:"points",rankingLevels:"levels completed",rankingRules:"Groups welcome up to 30 real players. A new ranking starts every Monday, based on Réunion time.",rankingMe:"You"});
+Object.assign(I18N.de,{rankingEyebrow:"GEMEINSAME REISE",rankingTitle:"Wöchentliche Rangliste",rankingWeek:"Woche",rankingGroup:"Gruppe",rankingParticipants:"Teilnehmer",rankingJoin:"Rangliste beitreten",rankingRefresh:"Aktualisieren",rankingNeedLogin:"Melde dich bei deinem Daily Mind-Konto an, um teilzunehmen.",rankingNeedProfile:"Wähle zuerst in deinem Profil einen Benutzernamen.",rankingNotJoined:"Du nimmst noch nicht an der Rangliste dieser Woche teil.",rankingLoading:"Rangliste wird geladen…",rankingError:"Die Rangliste konnte nicht geladen werden. Prüfe deine Verbindung.",rankingJoined:"Du nimmst an der Rangliste dieser Woche teil.",rankingEmpty:"Noch keine Teilnehmer.",rankingPoints:"Punkte",rankingLevels:"abgeschlossene Level",rankingRules:"Gruppen haben bis zu 30 echte Spieler. Eine neue Rangliste beginnt jeden Montag nach der Zeit von Réunion.",rankingMe:"Du"});
+Object.assign(I18N.es,{rankingEyebrow:"RECORRIDO EN COMUNIDAD",rankingTitle:"Clasificación semanal",rankingWeek:"Semana",rankingGroup:"Grupo",rankingParticipants:"participantes",rankingJoin:"Unirse a la clasificación",rankingRefresh:"Actualizar",rankingNeedLogin:"Inicia sesión en tu cuenta de Daily Mind para participar.",rankingNeedProfile:"Primero elige un apodo en tu perfil.",rankingNotJoined:"Todavía no participas en la clasificación de esta semana.",rankingLoading:"Cargando clasificación…",rankingError:"No se pudo cargar la clasificación. Comprueba tu conexión.",rankingJoined:"Participas en la clasificación de esta semana.",rankingEmpty:"Todavía no hay participantes.",rankingPoints:"puntos",rankingLevels:"niveles completados",rankingRules:"Los grupos admiten hasta 30 jugadores reales. Una nueva clasificación comienza cada lunes según la hora de Reunión.",rankingMe:"Tú"});
+
 
 let lang=localStorage.getItem("dm_lang")||"fr";
 if(!["fr","en","de","es"].includes(lang))lang="fr";
@@ -319,6 +324,103 @@ async function performAuth(action){
  finally{buttons.forEach(button=>button.disabled=false);renderAuthUI()}
 }
 
+
+let rankingBusy=false;
+function rankingText(key){return (I18N[lang]&&I18N[lang][key])||I18N.fr[key]||key}
+function renderRankingLabels(){
+ $("rankingEyebrow").textContent=rankingText("rankingEyebrow");
+ $("rankingTitle").textContent=rankingText("rankingTitle");
+ $("rankingJoinBtn").textContent=rankingText("rankingJoin");
+ $("rankingRefreshBtn").textContent=rankingText("rankingRefresh");
+ $("rankingRules").textContent=rankingText("rankingRules");
+}
+function rankingDateRange(weekStart){
+ const start=new Date(weekStart+"T12:00:00+04:00"),end=new Date(start.getTime()+6*86400000);
+ const locale=LOCALES[lang]||"fr-FR";
+ const fmt=d=>new Intl.DateTimeFormat(locale,{day:"numeric",month:"short"}).format(d);
+ return fmt(start)+" – "+fmt(end);
+}
+function renderRankingRows(entries){
+ const list=$("rankingList");list.replaceChildren();
+ if(!Array.isArray(entries)||!entries.length){
+  const empty=document.createElement("p");empty.className="ranking-empty";empty.textContent=rankingText("rankingEmpty");list.appendChild(empty);return;
+ }
+ entries.forEach(entry=>{
+  const row=document.createElement("div");row.className="ranking-row"+(entry.is_me?" is-me":"");
+  const rank=document.createElement("span");rank.className="ranking-position";rank.textContent=String(entry.position);
+  const avatar=document.createElement("span");avatar.className="ranking-avatar";avatar.textContent=AVATARS[entry.avatar]||AVATARS.man1;
+  const person=document.createElement("span");person.className="ranking-person";
+  const name=document.createElement("strong");name.textContent=entry.display_name||"—";
+  const detail=document.createElement("small");detail.textContent=(Number(entry.levels_completed)||0)+" "+rankingText("rankingLevels");
+  person.append(name,detail);
+  const score=document.createElement("strong");score.className="ranking-score";score.textContent=(Number(entry.weekly_points)||0).toLocaleString(LOCALES[lang]||"fr-FR")+" "+rankingText("rankingPoints");
+  row.append(rank,avatar,person,score);list.appendChild(row);
+ });
+}
+async function loadRanking(){
+ if(rankingBusy)return;
+ rankingBusy=true;renderRankingLabels();
+ $("rankingStatus").textContent=rankingText("rankingLoading");
+ $("rankingJoinBtn").disabled=true;
+ try{
+  const client=await loadSupabaseClient();
+  if(!authUser){
+   $("rankingStatus").textContent=rankingText("rankingNeedLogin");
+   $("rankingJoinBtn").classList.remove("hidden");
+   $("rankingJoinBtn").disabled=false;
+   $("rankingMeta").classList.add("hidden");$("rankingList").replaceChildren();return;
+  }
+  const result=await client.rpc("dm_get_weekly_leaderboard");
+  if(result.error)throw result.error;
+  const info=result.data||{};
+  if(!info.joined){
+   $("rankingStatus").textContent=profile.name?rankingText("rankingNotJoined"):rankingText("rankingNeedProfile");
+   $("rankingJoinBtn").classList.remove("hidden");
+   $("rankingMeta").classList.add("hidden");$("rankingList").replaceChildren();
+  }else{
+   $("rankingStatus").textContent=rankingText("rankingJoined");
+   $("rankingJoinBtn").classList.add("hidden");
+   $("rankingMeta").classList.remove("hidden");
+   $("rankingWeek").textContent=rankingDateRange(info.week_start);
+   $("rankingGroup").textContent=rankingText("rankingGroup")+" "+info.group_number;
+   $("rankingCount").textContent=info.participant_count+" / "+info.capacity+" "+rankingText("rankingParticipants");
+   renderRankingRows(info.entries);
+  }
+ }catch(error){
+  $("rankingStatus").textContent=rankingText("rankingError");
+  $("rankingJoinBtn").classList.toggle("hidden",!authUser);
+  $("rankingMeta").classList.add("hidden");$("rankingList").replaceChildren();
+ }finally{
+  rankingBusy=false;$("rankingJoinBtn").disabled=false;
+ }
+}
+async function joinWeeklyRanking(){
+ if(!authUser){show("settings");return}
+ if(!profile.name||!profile.name.trim()){show("settings");setProfileStatus(rankingText("rankingNeedProfile"),true);return}
+ const button=$("rankingJoinBtn");button.disabled=true;button.textContent=rankingText("rankingLoading");
+ try{
+  const client=await loadSupabaseClient();
+  const result=await client.rpc("dm_join_weekly_leaderboard",{
+   p_display_name:profile.name.trim(),p_avatar:profile.avatar,p_starting_level:data.campaign.level
+  });
+  if(result.error)throw result.error;
+  await loadRanking();
+ }catch(error){
+  $("rankingStatus").textContent=rankingText("rankingError");
+  button.disabled=false;button.textContent=rankingText("rankingJoin");
+ }
+}
+async function submitWeeklyScore(level,points){
+ if(!authUser)return;
+ try{
+  const client=await loadSupabaseClient();
+  if(!authUser)return;
+  const result=await client.rpc("dm_submit_weekly_score",{p_level_number:level,p_points:Math.max(0,Math.min(500,Number(points)||0))});
+  if(result.error)return;
+  if(screen==="ranking")await loadRanking();
+ }catch(error){}
+}
+
 const LOCALES={fr:"fr-FR",en:"en-US",de:"de-DE",es:"es-ES"};
 function freshData(){return {days:{},practice:0,activityDays:{},campaign:{level:1,points:0,todayPoints:0,todayKey:dateKey,completedLevels:0,history:[],run:null}}}
 function loadData(){
@@ -500,7 +602,7 @@ function ensureRun(){
 }
 function show(name){
  screen=name;
- if(name==="settings")initializeAuth();
+ if(name==="settings")initializeAuth();if(name==="ranking")loadRanking();
  ["homeScreen","gameScreen","resultScreen","statsScreen","settingsScreen","rankingScreen","bonusScreen"].forEach(id=>$(id).classList.toggle("hidden",id!==name+"Screen"));
  $("homeNav").classList.toggle("active",name==="home");$("statsNav").classList.toggle("active",name==="stats");$("rankingNav").classList.toggle("active",name==="ranking");$("bonusNav").classList.toggle("active",name==="bonus");$("settingsNav").classList.toggle("active",name==="settings");
 }
@@ -628,7 +730,7 @@ function completeLevel(){
  c.points+=bonus;c.todayPoints+=bonus;
  c.completedLevels++;c.history.push({level:run.level,score:baseScore+bonus,date:dateKey,correct:correct});
  c.history=c.history.slice(-100);
- c.level++;c.run=null;save();
+ c.level++;c.run=null;save();submitWeeklyScore(run.level,baseScore+bonus);
  $("resultScore").textContent=baseScore+bonus;
  $("resultDetails").innerHTML=run.answers.map((a,i)=>'<div class="result-line"><span>'+t(TYPES[i])+' · '+t(a.difficulty)+'</span><strong>'+(a.good?"✓ ":"")+a.points+' '+t("pts")+'</strong></div>').join("")+'<div class="result-line"><span>'+t("bonus")+'</span><strong>'+bonus+' '+t("pts")+'</strong></div>';
  $("resultText").textContent=c.level>MAX_LEVEL?t("campaignDone"):t("levelText");
@@ -647,7 +749,7 @@ function applyLanguage(){
  $("tagline").textContent=t("tag");$("todayLabel").textContent=t("today");$("welcomeTitle").innerHTML=t("welcome");$("welcomeText").textContent=t("intro");
  $("progressLabel").textContent=t("progress");$("scoreLabel").textContent=t("score");$("streakLabel").textContent=t("streak");$("streakCaption").textContent=t("days");
  $("bestLabel").textContent=t("best");$("bestCaption").textContent=t("alltime");
- $("navHome").textContent=t("home");renderProfile();$("navStats").textContent=t("stats");$("navRanking").textContent=t("ranking");$("navBonus").textContent=t("bonusTab");$("navSettings").textContent=t("settings");$("settingsEyebrow").textContent=t("settingsEyebrow");$("settingsTitle").textContent=t("settings");$("accountIntro").textContent=t("accountIntro");renderAuthUI();$("rankingEyebrow").textContent=t("rankingEyebrow");$("rankingTitle").textContent=t("rankingTitle");$("rankingComingTitle").textContent=t("rankingComingTitle");$("rankingIntro").textContent=t("rankingIntro");$("bonusEyebrow").textContent=t("bonusEyebrow");$("bonusTitle").textContent=t("bonusTitle");$("bonusComingTitle").textContent=t("bonusComingTitle");$("bonusIntro").textContent=t("bonusIntro");$("settingsGeneralTitle").textContent=t("settingsGeneralTitle");$("settingsGeneralText").textContent=t("settingsGeneralText");$("legalTitle").textContent=t("legalTitle");$("legalText").textContent=t("legalText");$("backText").textContent=t("back");
+ $("navHome").textContent=t("home");renderProfile();$("navStats").textContent=t("stats");$("navRanking").textContent=t("ranking");$("navBonus").textContent=t("bonusTab");$("navSettings").textContent=t("settings");$("settingsEyebrow").textContent=t("settingsEyebrow");$("settingsTitle").textContent=t("settings");$("accountIntro").textContent=t("accountIntro");renderAuthUI();renderRankingLabels();$("bonusEyebrow").textContent=t("bonusEyebrow");$("bonusTitle").textContent=t("bonusTitle");$("bonusComingTitle").textContent=t("bonusComingTitle");$("bonusIntro").textContent=t("bonusIntro");$("settingsGeneralTitle").textContent=t("settingsGeneralTitle");$("settingsGeneralText").textContent=t("settingsGeneralText");$("legalTitle").textContent=t("legalTitle");$("legalText").textContent=t("legalText");$("backText").textContent=t("back");
  $("validateBtn").textContent=t("validate");$("resultEyebrow").textContent=t("levelDone");$("pointsWord").textContent=t("points");
  $("resultHomeBtn").textContent=data.campaign.level>MAX_LEVEL?t("resultHome"):t("nextLevel");
  $("statsBackText").textContent=t("back");$("statsEyebrow").textContent=t("journey");$("statsTitle").textContent=t("statsTitle");
@@ -670,6 +772,8 @@ $("calendarModal").addEventListener("click",e=>{if(e.target===$("calendarModal")
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("calendarModal").classList.contains("hidden"))closeCalendar()});
 $("statsNav").addEventListener("click",()=>{renderStats();show("stats")});
 $("rankingNav").addEventListener("click",()=>show("ranking"));
+$("rankingJoinBtn").addEventListener("click",joinWeeklyRanking);
+$("rankingRefreshBtn").addEventListener("click",loadRanking);
 $("bonusNav").addEventListener("click",()=>show("bonus"));
 
 $("profileSaveBtn").addEventListener("click",saveProfileName);
