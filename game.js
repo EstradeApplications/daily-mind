@@ -408,14 +408,23 @@ function renderRankingRows(entries){
   const score=document.createElement("strong");score.className="ranking-score";score.textContent=(Number(entry.weekly_points)||0).toLocaleString(LOCALES[lang]||"fr-FR")+" "+rankingText("rankingPoints");
   const prize=document.createElement("span");prize.className="ranking-prize";
   const position=Number(entry.position)||0;
-  const estimatedTokens=position===1?30:position===2?20:position===3?10:position>=4&&position<=10?5:0;
-  const tokenWord=lang==="fr"?(estimatedTokens===1?"jeton":"jetons"):rankingText("rankingPrizeUnit");
-  const prizeLabel=document.createElement("small");prizeLabel.className="ranking-prize-label";prizeLabel.textContent=rankingText("rankingPrizeLabel");
-  const prizeValue=document.createElement("span");prizeValue.className="ranking-prize-value";
-  const coin=document.createElement("span");coin.className="dm-coin ranking-coin";coin.setAttribute("aria-hidden","true");coin.textContent="DM";
-  const amount=document.createElement("strong");amount.textContent=String(estimatedTokens);
-  const unit=document.createElement("small");unit.className="ranking-prize-unit";unit.textContent=tokenWord;
-  prizeValue.append(coin,amount,unit);prize.append(prizeLabel,prizeValue);
+  const rewardTokens=position===1?30:position===2?20:position===3?10:position>=4&&position<=10?5:0;
+  const award=document.createElement("span");award.className="ranking-award-icon";
+  award.setAttribute("aria-hidden","true");
+  if(position===1){award.classList.add("gold");award.textContent="🏆";}
+  else if(position===2){award.classList.add("silver");award.textContent="🥈";}
+  else if(position===3){award.classList.add("bronze");award.textContent="🥉";}
+  else if(position>=4&&position<=10){award.classList.add("chocolate");award.textContent="🏅";}
+  else{award.classList.add("radish");award.textContent="🫜";}
+  prize.appendChild(award);
+  if(rewardTokens>0){
+   const tokenWord=lang==="fr"?(rewardTokens===1?"jeton":"jetons"):rankingText("rankingPrizeUnit");
+   const prizeValue=document.createElement("span");prizeValue.className="ranking-prize-value";
+   const coin=document.createElement("span");coin.className="dm-coin ranking-coin";coin.setAttribute("aria-hidden","true");coin.textContent="DM";
+   const amount=document.createElement("strong");amount.textContent=String(rewardTokens);
+   const unit=document.createElement("small");unit.className="ranking-prize-unit";unit.textContent=tokenWord;
+   prizeValue.append(coin,amount,unit);prize.appendChild(prizeValue);
+  }
   metrics.append(score);
   row.append(rank,avatar,person,prize,metrics);list.appendChild(row);
  });
