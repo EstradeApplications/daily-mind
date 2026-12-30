@@ -25,6 +25,10 @@ const I18N = {
  }
 };
 
+Object.assign(I18N.fr,{reset:"Réinitialiser ma progression"});
+Object.assign(I18N.en,{reset:"Reset my progress"});
+Object.assign(I18N.de,{reset:"Meinen Fortschritt zurücksetzen"});
+Object.assign(I18N.es,{reset:"Restablecer mi progreso"});
 Object.assign(I18N.fr,{calendarEyebrow:"VOTRE RÉGULARITÉ",calendarTitle:"Calendrier d’activité",calendarLegend:"Jour joué",calendarDays:"jours joués",calendarPrev:"Mois précédent",calendarNext:"Mois suivant",calendarClose:"Fermer",profileHomeCaption:"Votre espace personnel",profileNameLabel:"Votre pseudo",profileNamePlaceholder:"Choisissez un pseudo",profileSave:"Enregistrer le pseudo",profileSaved:"Profil enregistré.",profileChooseAvatar:"Choisissez votre avatar",profilePhoto:"Importer une photo personnelle",profilePhotoHint:"La photo est redimensionnée et conservée uniquement sur cet appareil.",profilePhotoError:"Impossible de charger cette image.",profilePhotoTooLarge:"Image trop volumineuse (8 Mo maximum).",profileDefault:"Votre profil",profileNameRequired:"Saisissez un pseudo.",avatarMan1:"Homme 1",avatarMan2:"Homme 2",avatarWoman1:"Femme 1",avatarWoman2:"Femme 2",avatarDog:"Chien",avatarCat:"Chat"});
 Object.assign(I18N.en,{account:"Account",accountEyebrow:"PERSONAL SPACE",accountIntro:"Personalise your profile on this device.",accountLocalTitle:"Profile on this device",accountLocalText:"Your username and avatar are stored only on this device for now.",accountConnectTitle:"Sign in",accountConnectText:"Google, Facebook and email sign-in will be added after the online service is configured.",settings:"Settings",settingsEyebrow:"APPLICATION",settingsGeneralTitle:"General preferences",settingsGeneralText:"Application preferences will be grouped here.",legalTitle:"Legal information",legalText:"Legal notices will be added in this section."});
 Object.assign(I18N.en,{calendarEyebrow:"YOUR CONSISTENCY",calendarTitle:"Activity calendar",calendarLegend:"Day played",calendarDays:"days played",calendarPrev:"Previous month",calendarNext:"Next month",calendarClose:"Close",profileHomeCaption:"Your personal space",profileNameLabel:"Your username",profileNamePlaceholder:"Choose a username",profileSave:"Save username",profileSaved:"Profile saved.",profileChooseAvatar:"Choose your avatar",profilePhoto:"Upload a personal photo",profilePhotoHint:"Your photo is resized and stored only on this device.",profilePhotoError:"Unable to load this image.",profilePhotoTooLarge:"Image is too large (8 MB maximum).",profileDefault:"Your profile",profileNameRequired:"Enter a username.",avatarMan1:"Man 1",avatarMan2:"Man 2",avatarWoman1:"Woman 1",avatarWoman2:"Woman 2",avatarDog:"Dog",avatarCat:"Cat"});
@@ -131,6 +135,31 @@ function loadData(){
 }
 let data=loadData();
 let screen="home",selected=null,currentQuestion=null;
+function normalizeImportedData(candidate){
+ if(!candidate||typeof candidate!=="object"||!candidate.campaign||typeof candidate.campaign!=="object")throw new Error("invalid");
+ const d=candidate,c=d.campaign;
+ d.days=d.days&&typeof d.days==="object"?d.days:{};
+ d.activityDays=d.activityDays&&typeof d.activityDays==="object"?d.activityDays:{};
+ Object.keys(d.days).forEach(key=>{if(d.days[key]&&d.days[key].completed)d.activityDays[key]=true});
+ c.level=Math.max(1,Math.min(MAX_LEVEL+1,Number(c.level)||1));
+ c.points=Number(c.points)||0;
+ c.todayPoints=Number(c.todayPoints)||0;
+ c.todayKey=typeof c.todayKey==="string"?c.todayKey:dateKey;
+ c.completedLevels=Number(c.completedLevels)||0;
+ c.history=Array.isArray(c.history)?c.history:[];
+ c.history.forEach(item=>{if(item&&item.date)d.activityDays[item.date]=true});
+ c.run=c.run&&typeof c.run==="object"?c.run:null;
+ if(c.run){
+  c.run.level=Number(c.run.level)||c.level;
+  c.run.seed=c.run.seed||("restored-"+c.run.level);
+  c.run.answers=Array.isArray(c.run.answers)?c.run.answers:[];
+  c.run.difficulties=Array.isArray(c.run.difficulties)&&c.run.difficulties.length===3?c.run.difficulties:difficultiesForLevel(c.level);
+  c.run.index=Math.max(0,Math.min(2,Number.isInteger(c.run.index)?c.run.index:0));
+  while(c.run.index<3&&c.run.answers[c.run.index])c.run.index++;
+ }
+ if(c.todayKey!==dateKey){c.todayKey=dateKey;c.todayPoints=0}
+ return d;
+}
 function save(){localStorage.setItem(STORE,JSON.stringify(data))}
 function refreshDateState(){
  const now=new Date(),nextKey=localDateKey(now);
@@ -441,7 +470,7 @@ $("statsBackBtn").addEventListener("click",()=>{renderHome();show("home")});
 $("resetBtn").addEventListener("click",()=>{if(confirm(t("confirm"))){data=freshData();save();renderHome();renderStats()}});
 $("exportBtn").addEventListener("click",()=>{save();const blob=new Blob([JSON.stringify({app:"Daily Mind",version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="daily-mind-sauvegarde.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("importBtn").addEventListener("click",()=>$("importFile").click());
-$("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(({fr:"Remplacer la progression actuelle par cette sauvegarde ?",en:"Replace current progress with this backup?",de:"Den aktuellen Fortschritt durch diese Sicherung ersetzen?",es:"¿Sustituir el progreso actual por esta copia?"})[lang])){data=backup.data;save();renderHome();renderStats();alert(({fr:"Progression restaurée.",en:"Progress restored.",de:"Fortschritt wiederhergestellt.",es:"Progreso restaurado."})[lang])}}catch(err){alert(({fr:"Fichier de sauvegarde invalide.",en:"Invalid backup file.",de:"Ungültige Sicherungsdatei.",es:"Archivo de copia de seguridad no válido."})[lang])}finally{$("importFile").value=""}};reader.readAsText(file)});
+$("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(({fr:"Remplacer la progression actuelle par cette sauvegarde ?",en:"Replace current progress with this backup?",de:"Den aktuellen Fortschritt durch diese Sicherung ersetzen?",es:"¿Sustituir el progreso actual por esta copia?"})[lang])){data=normalizeImportedData(backup.data);save();renderHome();renderStats();alert(({fr:"Progression restaurée.",en:"Progress restored.",de:"Fortschritt wiederhergestellt.",es:"Progreso restaurado."})[lang])}}catch(err){alert(({fr:"Fichier de sauvegarde invalide.",en:"Invalid backup file.",de:"Ungültige Sicherungsdatei.",es:"Archivo de copia de seguridad no válido."})[lang])}finally{$("importFile").value=""}};reader.readAsText(file)});
 applyLanguage();show("home");
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&refreshDateState()){renderHome();renderStats()}});
 window.addEventListener("focus",()=>{if(refreshDateState()){renderHome();renderStats()}});
