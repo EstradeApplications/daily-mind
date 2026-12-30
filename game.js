@@ -12,9 +12,19 @@ const I18N = {
  en:{
   tag:"The brain game",today:"YOUR JOURNEY",welcome:"A sharper mind.<br><em>One level at a time.</em>",intro:"Three challenges to complete each level.",progress:"LEVEL PROGRESS",score:"TODAY'S POINTS",streak:"DAILY STREAK",days:"days in a row",best:"TOTAL SCORE",alltime:"since the beginning",home:"Game",stats:"Statistics",back:"Back",level:"LEVEL",of:"OF",logic:"Logic",logicSub:"Find the pattern",observe:"Observation",observeSub:"Spot the odd one out",speed:"Mental maths",speedSub:"Solve the calculation",question:"CHALLENGE",easy:"EASY",medium:"INTERMEDIATE",hard:"HARD",time:"TAKE YOUR TIME",validate:"Check my answer",continue:"Continue",choose:"Choose an answer to continue.",correct:"Correct!",wrong:"Not quite. The answer is ",points:"POINTS",levelDone:"LEVEL COMPLETE",great:"Well done!",levelText:"You cleared this level. The next one is unlocked.",nextLevel:"NEXT LEVEL",resultHome:"Back to journey",journey:"YOUR JOURNEY",statsTitle:"Statistics",played:"DAYS PLAYED",total:"TOTAL POINTS",bestDay:"CURRENT LEVEL",currentStreak:"CURRENT STREAK",history:"Recently completed levels",empty:"Your history will appear here.",reset:"Reset my data",confirm:"Delete all progress and scores?",play:"PLAY",resume:"RESUME",finished:"DONE",dailyBonus:"Your daily streak is a motivational bonus.",levelComplete:"ALL 1,000 LEVELS COMPLETE",campaignDone:"Congratulations! You completed the initial journey.",bonus:"Level bonus",dayLabel:"Today",pts:"pts"
  }
+
+,
+ de:{
+  tag:"Das Denkspiel",today:"DEINE REISE",welcome:"Ein wacher Geist.<br><em>Ein Level nach dem anderen.</em>",intro:"Drei Aufgaben für jedes Level.",progress:"LEVEL-FORTSCHRITT",score:"PUNKTE HEUTE",streak:"TÄGLICHE SERIE",days:"Tage in Folge",best:"GESAMTPUNKTZAHL",alltime:"seit Beginn",home:"Spiel",stats:"Statistik",back:"Zurück",level:"LEVEL",of:"VON",logic:"Logik",logicSub:"Die Zahlenfolge erkennen",observe:"Beobachtung",observeSub:"Das fremde Symbol finden",speed:"Kopfrechnen",speedSub:"Die Rechnung lösen",question:"AUFGABE",easy:"LEICHT",medium:"MITTEL",hard:"SCHWER",time:"IN DEINEM TEMPO",validate:"Antwort prüfen",continue:"Weiter",choose:"Wähle eine Antwort, um fortzufahren.",correct:"Richtig!",wrong:"Nicht ganz. Die richtige Antwort ist ",points:"PUNKTE",levelDone:"LEVEL ABGESCHLOSSEN",great:"Gut gemacht!",levelText:"Du hast dieses Level geschafft. Das nächste ist freigeschaltet.",nextLevel:"NÄCHSTES LEVEL",resultHome:"Zurück zur Reise",journey:"DEINE REISE",statsTitle:"Statistik",played:"GESPIELTE TAGE",total:"GESAMTPUNKTE",bestDay:"AKTUELLES LEVEL",currentStreak:"AKTUELLE SERIE",history:"Zuletzt abgeschlossene Level",empty:"Dein Verlauf wird hier angezeigt.",reset:"Meine Daten zurücksetzen",confirm:"Den gesamten Fortschritt und alle Punkte löschen?",play:"SPIELEN",resume:"FORTSETZEN",finished:"FERTIG",dailyBonus:"Die tägliche Serie ist ein Motivationsbonus.",levelComplete:"1.000 LEVEL ABGESCHLOSSEN",campaignDone:"Glückwunsch! Du hast den gesamten ersten Spielpfad abgeschlossen.",bonus:"Level-Bonus",dayLabel:"Heute",pts:"Pkt.",promptLogic:"Welche Zahl vervollständigt diese Folge?",promptObserve:"Welches Symbol unterscheidet sich von den anderen?",promptSpeed:"Wie viel ist:",historyLevel:"Level"
+ },
+ es:{
+  tag:"El juego de ingenio",today:"TU RECORRIDO",welcome:"Una mente despierta.<br><em>Un nivel tras otro.</em>",intro:"Tres pruebas para completar cada nivel.",progress:"PROGRESO DEL NIVEL",score:"PUNTOS DE HOY",streak:"RACHA DIARIA",days:"días seguidos",best:"PUNTUACIÓN TOTAL",alltime:"desde el comienzo",home:"Juego",stats:"Estadísticas",back:"Volver",level:"NIVEL",of:"DE",logic:"Lógica",logicSub:"Descubrir la secuencia",observe:"Observación",observeSub:"Encontrar el elemento distinto",speed:"Cálculo mental",speedSub:"Resolver la operación",question:"PRUEBA",easy:"FÁCIL",medium:"INTERMEDIO",hard:"DIFÍCIL",time:"A TU RITMO",validate:"Comprobar respuesta",continue:"Continuar",choose:"Elige una respuesta para continuar.",correct:"¡Correcto!",wrong:"No exactamente. La respuesta correcta es ",points:"PUNTOS",levelDone:"NIVEL COMPLETADO",great:"¡Bien hecho!",levelText:"Has superado este nivel. El siguiente está desbloqueado.",nextLevel:"SIGUIENTE NIVEL",resultHome:"Volver al recorrido",journey:"TU RECORRIDO",statsTitle:"Estadísticas",played:"DÍAS JUGADOS",total:"PUNTOS TOTALES",bestDay:"NIVEL ACTUAL",currentStreak:"RACHA ACTUAL",history:"Últimos niveles completados",empty:"Tu historial aparecerá aquí.",reset:"Restablecer mis datos",confirm:"¿Borrar todo el progreso y las puntuaciones?",play:"JUGAR",resume:"CONTINUAR",finished:"COMPLETADO",dailyBonus:"La racha diaria es una bonificación motivadora.",levelComplete:"1.000 NIVELES COMPLETADOS",campaignDone:"¡Enhorabuena! Has completado el recorrido inicial.",bonus:"Bonificación de nivel",dayLabel:"Hoy",pts:"pts.",promptLogic:"¿Qué número completa esta secuencia?",promptObserve:"¿Qué símbolo es diferente de los demás?",promptSpeed:"¿Cuánto es:",historyLevel:"Nivel"
+ }
 };
 let lang=localStorage.getItem("dm_lang")||"fr";
-const t=k=>I18N[lang][k]||k;
+if(!["fr","en","de","es"].includes(lang))lang="fr";
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+const LOCALES={fr:"fr-FR",en:"en-US",de:"de-DE",es:"es-ES"};
 function freshData(){return {days:{},practice:0,activityDays:{},campaign:{level:1,points:0,todayPoints:0,todayKey:dateKey,completedLevels:0,history:[],run:null}}}
 function loadData(){
  try{
@@ -69,7 +79,7 @@ function makeQuestion(type,difficulty,seed){
    answer=seq[3]+seq[2];
   }
   const shown=seq.join("   ·   ")+"   ·   ?";
-  return {type:"logic",title:"logic",subtitle:"logicSub",icon:"∑",prompt:lang==="fr"?"Quel nombre complète cette suite ?":"Which number completes this sequence?",visual:shown,answer:String(answer),options:optionsFor(answer,r,Math.max(4,Math.floor(answer*.22)))};
+  return {type:"logic",title:"logic",subtitle:"logicSub",icon:"∑",prompt:t("promptLogic"),visual:shown,answer:String(answer),options:optionsFor(answer,r,Math.max(4,Math.floor(answer*.22)))};
  }
  if(type==="observe"){
   const shapes=["●","◆","▲","■","⬟","✦","○","◇","△","□"];
@@ -77,7 +87,7 @@ function makeQuestion(type,difficulty,seed){
   const count=difficulty==="easy"?8:difficulty==="medium"?10:12;
   const arr=Array(count).fill(other);arr[Math.floor(r()*count)]=target;
   const distractors=shapes.filter(x=>x!==target).sort(()=>r()-.5).slice(0,3);
-  return {type:"observe",title:"observe",subtitle:"observeSub",icon:"◈",prompt:lang==="fr"?"Quel symbole est différent des autres ?":"Which symbol is different from the others?",visual:arr.join("   "),answer:target,options:[target,...distractors].sort(()=>r()-.5)};
+  return {type:"observe",title:"observe",subtitle:"observeSub",icon:"◈",prompt:t("promptObserve"),visual:arr.join("   "),answer:target,options:[target,...distractors].sort(()=>r()-.5)};
  }
  const max=difficulty==="easy"?12:difficulty==="medium"?35:90;
  let a=2+Math.floor(r()*max),b=2+Math.floor(r()*max);
@@ -85,7 +95,7 @@ function makeQuestion(type,difficulty,seed){
  const op=pick(ops,r);
  if(op==="−"&&b>a)[a,b]=[b,a];
  const answer=op==="+"?a+b:op==="−"?a-b:a*b;
- return {type:"speed",title:"speed",subtitle:"speedSub",icon:"×",prompt:lang==="fr"?"Combien font :":"What is:",visual:a+" "+op+" "+b+" = ?",answer:String(answer),options:optionsFor(answer,r,Math.max(6,Math.floor(answer*.16)))};
+ return {type:"speed",title:"speed",subtitle:"speedSub",icon:"×",prompt:t("promptSpeed"),visual:a+" "+op+" "+b+" = ?",answer:String(answer),options:optionsFor(answer,r,Math.max(6,Math.floor(answer*.16)))};
 }
 const TYPES=["logic","observe","speed"];
 function randomDifficulty(){return pick(["easy","medium","hard"],Math.random)}
@@ -110,7 +120,7 @@ function show(name){
 }
 function renderHome(){
  const c=data.campaign,run=c.run;
- $("dateText").textContent=new Intl.DateTimeFormat(lang==="fr"?"fr-FR":"en-US",{weekday:"long",day:"numeric",month:"long"}).format(today);
+ $("dateText").textContent=new Intl.DateTimeFormat(LOCALES[lang],{weekday:"long",day:"numeric",month:"long"}).format(today);
  $("progressValue").textContent=(run?run.answers.length:0)+"/3";
  $("todayScore").textContent=c.todayPoints||0;
  $("progressBar").style.width=((run?run.answers.length:0)/3*100)+"%";
@@ -211,7 +221,7 @@ function next(){
 }
 function applyLanguage(){
  document.documentElement.lang=lang;
- $("langBtn").textContent=lang==="fr"?"EN":"FR";
+ $("langSelect").value=lang;
  $("tagline").textContent=t("tag");$("todayLabel").textContent=t("today");$("welcomeTitle").innerHTML=t("welcome");$("welcomeText").textContent=t("intro");
  $("progressLabel").textContent=t("progress");$("scoreLabel").textContent=t("score");$("streakLabel").textContent=t("streak");$("streakCaption").textContent=t("days");
  $("bestLabel").textContent=t("best");$("bestCaption").textContent=t("alltime");
@@ -219,10 +229,10 @@ function applyLanguage(){
  $("validateBtn").textContent=t("validate");$("resultEyebrow").textContent=t("levelDone");$("pointsWord").textContent=t("points");
  $("resultHomeBtn").textContent=data.campaign.level>MAX_LEVEL?t("resultHome"):t("nextLevel");
  $("statsBackText").textContent=t("back");$("statsEyebrow").textContent=t("journey");$("statsTitle").textContent=t("statsTitle");
- $("totalDaysLabel").textContent=t("played");$("totalPointsLabel").textContent=t("total");$("bestRunLabel").textContent=t("bestDay");$("currentStreakLabel").textContent=t("currentStreak");$("historyTitle").textContent=t("history");$("resetBtn").textContent=t("reset");$("exportBtn").textContent=lang==="fr"?"Sauvegarder ma progression":"Back up my progress";$("importBtn").textContent=lang==="fr"?"Restaurer une sauvegarde":"Restore a backup";
+ $("totalDaysLabel").textContent=t("played");$("totalPointsLabel").textContent=t("total");$("bestRunLabel").textContent=t("bestDay");$("currentStreakLabel").textContent=t("currentStreak");$("historyTitle").textContent=t("history");$("resetBtn").textContent=t("reset");$("exportBtn").textContent=({fr:"Sauvegarder ma progression",en:"Back up my progress",de:"Fortschritt sichern",es:"Guardar mi progreso"})[lang];$("importBtn").textContent=({fr:"Restaurer une sauvegarde",en:"Restore a backup",de:"Sicherung wiederherstellen",es:"Restaurar una copia"})[lang];
  renderHome();renderStats();
 }
-$("langBtn").addEventListener("click",()=>{lang=lang==="fr"?"en":"fr";localStorage.setItem("dm_lang",lang);applyLanguage();if(screen==="game"&&currentQuestion)startQuestion()});
+$("langSelect").addEventListener("change",e=>{lang=e.target.value;localStorage.setItem("dm_lang",lang);applyLanguage();if(screen==="game"&&currentQuestion)startQuestion()});
 $("dailyPlayBtn").addEventListener("click",beginLevel);
 $("brandHome").addEventListener("click",e=>{e.preventDefault();renderHome();show("home")});
 $("validateBtn").addEventListener("click",validate);$("nextBtn").addEventListener("click",next);
@@ -234,7 +244,7 @@ $("statsBackBtn").addEventListener("click",()=>{renderHome();show("home")});
 $("resetBtn").addEventListener("click",()=>{if(confirm(t("confirm"))){data=freshData();save();renderHome();renderStats()}});
 $("exportBtn").addEventListener("click",()=>{save();const blob=new Blob([JSON.stringify({app:"Daily Mind",version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="daily-mind-sauvegarde.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("importBtn").addEventListener("click",()=>$("importFile").click());
-$("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(lang==="fr"?"Remplacer la progression actuelle par cette sauvegarde ?":"Replace current progress with this backup?")){data=backup.data;save();renderHome();renderStats();alert(lang==="fr"?"Progression restaurée.":"Progress restored.")}}catch(err){alert(lang==="fr"?"Fichier de sauvegarde invalide.":"Invalid backup file.")}finally{$("importFile").value=""}};reader.readAsText(file)});
+$("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(({fr:"Remplacer la progression actuelle par cette sauvegarde ?",en:"Replace current progress with this backup?",de:"Den aktuellen Fortschritt durch diese Sicherung ersetzen?",es:"¿Sustituir el progreso actual por esta copia?"})[lang])){data=backup.data;save();renderHome();renderStats();alert(({fr:"Progression restaurée.",en:"Progress restored.",de:"Fortschritt wiederhergestellt.",es:"Progreso restaurado."})[lang])}}catch(err){alert(({fr:"Fichier de sauvegarde invalide.",en:"Invalid backup file.",de:"Ungültige Sicherungsdatei.",es:"Archivo de copia de seguridad no válido."})[lang])}finally{$("importFile").value=""}};reader.readAsText(file)});
 applyLanguage();show("home");
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
 let deferredPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").classList.remove("hidden")});
