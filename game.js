@@ -24,10 +24,10 @@ const I18N = {
  }
 };
 
-Object.assign(I18N.fr,{profileHomeCaption:"Votre espace personnel",profileNameLabel:"Votre pseudo",profileNamePlaceholder:"Choisissez un pseudo",profileSave:"Enregistrer le pseudo",profileSaved:"Profil enregistré.",profileChooseAvatar:"Choisissez votre avatar",profilePhoto:"Importer une photo personnelle",profilePhotoHint:"La photo est redimensionnée et conservée uniquement sur cet appareil.",profilePhotoError:"Impossible de charger cette image.",profilePhotoTooLarge:"Image trop volumineuse (8 Mo maximum).",profileDefault:"Votre profil",profileNameRequired:"Saisissez un pseudo.",avatarMan1:"Homme 1",avatarMan2:"Homme 2",avatarWoman1:"Femme 1",avatarWoman2:"Femme 2",avatarDog:"Chien",avatarCat:"Chat"});
-Object.assign(I18N.en,{profileHomeCaption:"Your personal space",profileNameLabel:"Your username",profileNamePlaceholder:"Choose a username",profileSave:"Save username",profileSaved:"Profile saved.",profileChooseAvatar:"Choose your avatar",profilePhoto:"Upload a personal photo",profilePhotoHint:"Your photo is resized and stored only on this device.",profilePhotoError:"Unable to load this image.",profilePhotoTooLarge:"Image is too large (8 MB maximum).",profileDefault:"Your profile",profileNameRequired:"Enter a username.",avatarMan1:"Man 1",avatarMan2:"Man 2",avatarWoman1:"Woman 1",avatarWoman2:"Woman 2",avatarDog:"Dog",avatarCat:"Cat"});
-Object.assign(I18N.de,{profileHomeCaption:"Dein persönlicher Bereich",profileNameLabel:"Dein Benutzername",profileNamePlaceholder:"Benutzernamen wählen",profileSave:"Benutzernamen speichern",profileSaved:"Profil gespeichert.",profileChooseAvatar:"Wähle deinen Avatar",profilePhoto:"Eigenes Foto hochladen",profilePhotoHint:"Dein Foto wird verkleinert und nur auf diesem Gerät gespeichert.",profilePhotoError:"Dieses Bild kann nicht geladen werden.",profilePhotoTooLarge:"Das Bild ist zu groß (maximal 8 MB).",profileDefault:"Dein Profil",profileNameRequired:"Gib einen Benutzernamen ein.",avatarMan1:"Mann 1",avatarMan2:"Mann 2",avatarWoman1:"Frau 1",avatarWoman2:"Frau 2",avatarDog:"Hund",avatarCat:"Katze"});
-Object.assign(I18N.es,{profileHomeCaption:"Tu espacio personal",profileNameLabel:"Tu apodo",profileNamePlaceholder:"Elige un apodo",profileSave:"Guardar apodo",profileSaved:"Perfil guardado.",profileChooseAvatar:"Elige tu avatar",profilePhoto:"Importar una foto personal",profilePhotoHint:"La foto se reduce y se guarda únicamente en este dispositivo.",profilePhotoError:"No se puede cargar esta imagen.",profilePhotoTooLarge:"La imagen es demasiado grande (máximo 8 MB).",profileDefault:"Tu perfil",profileNameRequired:"Introduce un apodo.",avatarMan1:"Hombre 1",avatarMan2:"Hombre 2",avatarWoman1:"Mujer 1",avatarWoman2:"Mujer 2",avatarDog:"Perro",avatarCat:"Gato"});
+Object.assign(I18N.fr,{calendarEyebrow:"VOTRE RÉGULARITÉ",calendarTitle:"Calendrier d’activité",calendarLegend:"Jour joué",calendarDays:"jours joués",calendarPrev:"Mois précédent",calendarNext:"Mois suivant",calendarClose:"Fermer",profileHomeCaption:"Votre espace personnel",profileNameLabel:"Votre pseudo",profileNamePlaceholder:"Choisissez un pseudo",profileSave:"Enregistrer le pseudo",profileSaved:"Profil enregistré.",profileChooseAvatar:"Choisissez votre avatar",profilePhoto:"Importer une photo personnelle",profilePhotoHint:"La photo est redimensionnée et conservée uniquement sur cet appareil.",profilePhotoError:"Impossible de charger cette image.",profilePhotoTooLarge:"Image trop volumineuse (8 Mo maximum).",profileDefault:"Votre profil",profileNameRequired:"Saisissez un pseudo.",avatarMan1:"Homme 1",avatarMan2:"Homme 2",avatarWoman1:"Femme 1",avatarWoman2:"Femme 2",avatarDog:"Chien",avatarCat:"Chat"});
+Object.assign(I18N.en,{calendarEyebrow:"YOUR CONSISTENCY",calendarTitle:"Activity calendar",calendarLegend:"Day played",calendarDays:"days played",calendarPrev:"Previous month",calendarNext:"Next month",calendarClose:"Close",profileHomeCaption:"Your personal space",profileNameLabel:"Your username",profileNamePlaceholder:"Choose a username",profileSave:"Save username",profileSaved:"Profile saved.",profileChooseAvatar:"Choose your avatar",profilePhoto:"Upload a personal photo",profilePhotoHint:"Your photo is resized and stored only on this device.",profilePhotoError:"Unable to load this image.",profilePhotoTooLarge:"Image is too large (8 MB maximum).",profileDefault:"Your profile",profileNameRequired:"Enter a username.",avatarMan1:"Man 1",avatarMan2:"Man 2",avatarWoman1:"Woman 1",avatarWoman2:"Woman 2",avatarDog:"Dog",avatarCat:"Cat"});
+Object.assign(I18N.de,{calendarEyebrow:"DEINE REGELMÄSSIGKEIT",calendarTitle:"Aktivitätskalender",calendarLegend:"Gespielter Tag",calendarDays:"gespielte Tage",calendarPrev:"Vorheriger Monat",calendarNext:"Nächster Monat",calendarClose:"Schließen",profileHomeCaption:"Dein persönlicher Bereich",profileNameLabel:"Dein Benutzername",profileNamePlaceholder:"Benutzernamen wählen",profileSave:"Benutzernamen speichern",profileSaved:"Profil gespeichert.",profileChooseAvatar:"Wähle deinen Avatar",profilePhoto:"Eigenes Foto hochladen",profilePhotoHint:"Dein Foto wird verkleinert und nur auf diesem Gerät gespeichert.",profilePhotoError:"Dieses Bild kann nicht geladen werden.",profilePhotoTooLarge:"Das Bild ist zu groß (maximal 8 MB).",profileDefault:"Dein Profil",profileNameRequired:"Gib einen Benutzernamen ein.",avatarMan1:"Mann 1",avatarMan2:"Mann 2",avatarWoman1:"Frau 1",avatarWoman2:"Frau 2",avatarDog:"Hund",avatarCat:"Katze"});
+Object.assign(I18N.es,{calendarEyebrow:"TU CONSTANCIA",calendarTitle:"Calendario de actividad",calendarLegend:"Día jugado",calendarDays:"días jugados",calendarPrev:"Mes anterior",calendarNext:"Mes siguiente",calendarClose:"Cerrar",profileHomeCaption:"Tu espacio personal",profileNameLabel:"Tu apodo",profileNamePlaceholder:"Elige un apodo",profileSave:"Guardar apodo",profileSaved:"Perfil guardado.",profileChooseAvatar:"Elige tu avatar",profilePhoto:"Importar una foto personal",profilePhotoHint:"La foto se reduce y se guarda únicamente en este dispositivo.",profilePhotoError:"No se puede cargar esta imagen.",profilePhotoTooLarge:"La imagen es demasiado grande (máximo 8 MB).",profileDefault:"Tu perfil",profileNameRequired:"Introduce un apodo.",avatarMan1:"Hombre 1",avatarMan2:"Hombre 2",avatarWoman1:"Mujer 1",avatarWoman2:"Mujer 2",avatarDog:"Perro",avatarCat:"Gato"});
 
 let lang=localStorage.getItem("dm_lang")||"fr";
 if(!["fr","en","de","es"].includes(lang))lang="fr";
@@ -201,9 +201,44 @@ function show(name){
  ["homeScreen","gameScreen","resultScreen","statsScreen","accountScreen","settingsScreen"].forEach(id=>$(id).classList.toggle("hidden",id!==name+"Screen"));
  $("homeNav").classList.toggle("active",name==="home");$("statsNav").classList.toggle("active",name==="stats");$("accountNav").classList.toggle("active",name==="account");$("settingsNav").classList.toggle("active",name==="settings");
 }
+
+let calendarCursor=new Date(today.getFullYear(),today.getMonth(),1);
+function playedDayKeys(){
+ const keys=new Set(Object.keys(data.activityDays||{}));
+ Object.keys(data.days||{}).forEach(key=>{if(data.days[key]&&data.days[key].completed)keys.add(key)});
+ (data.campaign.history||[]).forEach(item=>{if(item.date)keys.add(item.date)});
+ return keys;
+}
+function renderCalendar(){
+ const year=calendarCursor.getFullYear(),month=calendarCursor.getMonth();
+ const monthDate=new Date(year,month,1);
+ $("calendarMonthLabel").textContent=new Intl.DateTimeFormat(LOCALES[lang],{month:"long",year:"numeric"}).format(monthDate);
+ $("calendarEyebrow").textContent=t("calendarEyebrow");$("calendarTitle").textContent=t("calendarTitle");$("calendarLegend").textContent=t("calendarLegend");
+ $("calendarPrevBtn").setAttribute("aria-label",t("calendarPrev"));$("calendarNextBtn").setAttribute("aria-label",t("calendarNext"));$("calendarCloseBtn").setAttribute("aria-label",t("calendarClose"));
+ const weekdays=Array.from({length:7},(_,i)=>new Date(2024,0,1+i));
+ $("calendarWeekdays").innerHTML=weekdays.map(d=>'<span>'+new Intl.DateTimeFormat(LOCALES[lang],{weekday:"short"}).format(d).replace(".","")+'</span>').join("");
+ const offset=(monthDate.getDay()+6)%7,daysInMonth=new Date(year,month+1,0).getDate(),played=playedDayKeys();
+ let cells=Array(offset).fill('<span class="calendar-day empty" aria-hidden="true"></span>'),count=0;
+ for(let day=1;day<=daysInMonth;day++){
+  const key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  const isPlayed=played.has(key),isToday=key===dateKey;
+  if(isPlayed)count++;
+  cells.push('<span class="calendar-day'+(isPlayed?" played":"")+(isToday?" today":"")+'"'+(isPlayed?' aria-label="'+day+' ✓"':'')+'>'+day+'</span>');
+ }
+ $("calendarGrid").innerHTML=cells.join("");
+ $("calendarMonthCount").textContent=count+" "+t("calendarDays");
+}
+function openCalendar(){
+ calendarCursor=new Date(today.getFullYear(),today.getMonth(),1);
+ renderCalendar();$("calendarModal").classList.remove("hidden");
+ $("calendarCloseBtn").focus();
+}
+function closeCalendar(){
+ $("calendarModal").classList.add("hidden");
+ $("streakCalendarBtn").focus();
+}
 function renderHome(){
  const c=data.campaign,run=c.run;
- $("dateText").textContent=new Intl.DateTimeFormat(LOCALES[lang],{weekday:"long",day:"numeric",month:"long"}).format(today);
  $("progressValue").textContent=(run?run.answers.length:0)+"/3";
  $("todayScore").textContent=c.todayPoints||0;
  $("progressBar").style.width=((run?run.answers.length:0)/3*100)+"%";
@@ -321,6 +356,12 @@ $("backBtn").addEventListener("click",()=>{renderHome();show("home")});
 $("resultHomeBtn").addEventListener("click",()=>{if(data.campaign.level<=MAX_LEVEL){beginLevel()}else{renderHome();show("home")}});
 $("homeNav").addEventListener("click",()=>{renderHome();show("home")});
 $("homeProfileShortcut").addEventListener("click",()=>show("account"));
+$("streakCalendarBtn").addEventListener("click",openCalendar);
+$("calendarCloseBtn").addEventListener("click",closeCalendar);
+$("calendarPrevBtn").addEventListener("click",()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()-1,1);renderCalendar()});
+$("calendarNextBtn").addEventListener("click",()=>{calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar()});
+$("calendarModal").addEventListener("click",e=>{if(e.target===$("calendarModal"))closeCalendar()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("calendarModal").classList.contains("hidden"))closeCalendar()});
 $("statsNav").addEventListener("click",()=>{renderStats();show("stats")});
 $("accountNav").addEventListener("click",()=>show("account"));
 $("profileSaveBtn").addEventListener("click",saveProfileName);
