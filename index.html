@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111c32">
-  <meta name="description" content="DAILY MIND — trois défis cérébraux chaque jour.">
+  <meta name="description" content="DAILY MIND — un parcours de 1 000 niveaux de réflexion.">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png?v=3">
   <link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
@@ -16,58 +16,49 @@
     <header class="topbar">
       <a class="brand" href="#" aria-label="DAILY MIND accueil">
         <span class="brand-mark">DM</span>
-        <span><strong>DAILY MIND</strong><small id="tagline">Le défi cérébral quotidien</small></span>
+        <span><strong>DAILY MIND</strong><small id="tagline">Le jeu de réflexion</small></span>
       </a>
       <div class="top-actions">
         <button id="langBtn" class="icon-btn" aria-label="Change language">EN</button>
         <button id="installBtn" class="icon-btn hidden" aria-label="Install app">＋</button>
       </div>
     </header>
-
     <main>
       <section id="homeScreen" class="screen">
         <div class="hero">
-          <div class="eyebrow" id="todayLabel">DÉFI DU JOUR</div>
-          <h1 id="welcomeTitle">Trois défis.<br><em>Un esprit affûté.</em></h1>
-          <p id="welcomeText">Quelques minutes pour faire travailler tes neurones.</p>
+          <div class="eyebrow" id="todayLabel">VOTRE PARCOURS</div>
+          <h1 id="welcomeTitle">Un esprit affûté.<br><em>Un niveau après l'autre.</em></h1>
+          <p id="welcomeText">Trois épreuves pour franchir chaque niveau.</p>
           <div class="date-pill"><span class="live-dot"></span><span id="dateText"></span></div>
         </div>
-
         <div class="daily-progress card">
           <div class="progress-head">
-            <div><span class="muted" id="progressLabel">PROGRESSION DU JOUR</span><strong id="progressValue">0 / 3</strong></div>
-            <div class="score-total"><small id="scoreLabel">SCORE</small><strong id="todayScore">0</strong></div>
+            <div><span class="muted" id="levelHeadline">NIVEAU 1 / 1000</span><strong id="progressValue">0/3</strong></div>
+            <div class="score-total"><small id="scoreLabel">POINTS DU JOUR</small><strong id="todayScore">0</strong></div>
           </div>
           <div class="progress-track"><span id="progressBar"></span></div>
           <div class="challenge-list" id="challengeList"></div>
           <button class="primary-btn daily-play-btn" id="dailyPlayBtn">JOUER</button>
         </div>
-
-        <div class="section-head">
-          <div><span class="eyebrow" id="practiceEyebrow">PROGRESSION ILLIMITÉE</span><h2 id="practiceTitle">Parcours permanent</h2></div>
-          <span class="subtle-tag" id="unlimitedTag">Illimité</span>
+        <div class="campaign-progress card">
+          <div class="campaign-progress-head"><span class="muted">PARCOURS GLOBAL</span><strong id="levelProgressText">0 / 1000</strong></div>
+          <div class="progress-track"><span id="levelProgressBar"></span></div>
         </div>
-        <button class="practice-card" id="practiceBtn">
-          <span class="practice-icon">✦</span>
-          <span><strong id="practiceName">Continuer ma progression</strong><small id="practiceDesc">Enchaîne les épreuves sans limite, cumule des points et fais progresser ton niveau.</small><span class="progression-total" id="progressionTotal">0 pts · NIVEAU 1</span></span>
-          <span class="chevron">›</span>
-        </button>
-
         <div class="bottom-stats">
-          <div class="stat-card"><small id="streakLabel">SÉRIE</small><strong id="streakValue">0 <span>🔥</span></strong><span id="streakCaption">jours consécutifs</span></div>
-          <div class="stat-card"><small id="bestLabel">MEILLEUR SCORE</small><strong id="bestValue">0</strong><span id="bestCaption">tous les temps</span></div>
+          <div class="stat-card"><small id="streakLabel">SÉRIE QUOTIDIENNE</small><strong id="streakValue">0 <span>🔥</span></strong><span id="streakCaption">jours consécutifs</span></div>
+          <div class="stat-card"><small id="bestLabel">SCORE CUMULÉ</small><strong id="bestValue">0</strong><span id="bestCaption">depuis le début</span></div>
         </div>
+        <p class="streak-bonus-note" id="streakBonusText">La série quotidienne est un bonus de motivation.</p>
       </section>
-
       <section id="gameScreen" class="screen hidden">
-        <button class="back-btn" id="backBtn">← <span id="backText">Accueil</span></button>
+        <button class="back-btn" id="backBtn">← <span id="backText">Retour</span></button>
         <div class="game-meta">
-          <span class="eyebrow" id="gameModeLabel">DÉFI DU JOUR</span>
+          <span class="eyebrow" id="gameModeLabel">NIVEAU 1 / 1000</span>
           <span class="level-pill" id="levelPill">FACILE</span>
         </div>
         <div class="game-heading">
           <div class="game-icon" id="gameIcon">∑</div>
-          <div><h1 id="gameTitle">Logique</h1><p id="gameSubtitle">Trouve la suite.</p></div>
+          <div><h1 id="gameTitle">Logique</h1><p id="gameSubtitle">Déduire la suite</p></div>
         </div>
         <div class="question-card card">
           <div class="question-top"><span id="questionCounter">ÉPREUVE 1 SUR 3</span><span id="timerLabel">À TON RYTHME</span></div>
@@ -80,36 +71,33 @@
         </div>
         <p class="game-footnote" id="gameFootnote">Pas de pression : réfléchis à ton rythme.</p>
       </section>
-
       <section id="resultScreen" class="screen hidden">
         <div class="result-hero">
           <div class="result-medal">✦</div>
-          <span class="eyebrow" id="resultEyebrow">DÉFI TERMINÉ</span>
+          <span class="eyebrow" id="resultEyebrow">NIVEAU TERMINÉ</span>
           <h1 id="resultTitle">Bien joué !</h1>
-          <p id="resultText">Tu as terminé les trois épreuves du jour.</p>
+          <p id="resultText">Tu as franchi ce niveau.</p>
           <div class="result-score"><strong id="resultScore">0</strong><span id="pointsWord">POINTS</span></div>
         </div>
         <div class="card result-details" id="resultDetails"></div>
-        <button class="primary-btn" id="resultHomeBtn">Retour à l'accueil</button>
+        <button class="primary-btn" id="resultHomeBtn">NIVEAU SUIVANT</button>
       </section>
-
       <section id="statsScreen" class="screen hidden">
-        <button class="back-btn" id="statsBackBtn">← <span id="statsBackText">Accueil</span></button>
-        <div class="eyebrow" id="statsEyebrow">TON PARCOURS</div>
+        <button class="back-btn" id="statsBackBtn">← <span id="statsBackText">Retour</span></button>
+        <div class="eyebrow" id="statsEyebrow">VOTRE PARCOURS</div>
         <h1 id="statsTitle">Statistiques</h1>
         <div class="stats-grid">
           <div class="stat-card"><small id="totalDaysLabel">JOURS JOUÉS</small><strong id="totalDays">0</strong></div>
           <div class="stat-card"><small id="totalPointsLabel">POINTS CUMULÉS</small><strong id="totalPoints">0</strong></div>
-          <div class="stat-card"><small id="bestRunLabel">MEILLEUR JOUR</small><strong id="bestRun">0</strong></div>
+          <div class="stat-card"><small id="bestRunLabel">NIVEAU ACTUEL</small><strong id="bestRun">1</strong></div>
           <div class="stat-card"><small id="currentStreakLabel">SÉRIE ACTUELLE</small><strong id="currentStreak">0</strong></div>
         </div>
-        <div class="card history-card"><h2 id="historyTitle">Historique récent</h2><div id="historyList"></div></div>
+        <div class="card history-card"><h2 id="historyTitle">Derniers niveaux terminés</h2><div id="historyList"></div></div>
         <button class="text-btn" id="resetBtn">Réinitialiser mes données</button>
       </section>
     </main>
-
     <nav class="bottom-nav">
-      <button class="nav-item active" id="homeNav"><span>⌂</span><small id="navHome">Accueil</small></button>
+      <button class="nav-item active" id="homeNav"><span>⌂</span><small id="navHome">Jeu</small></button>
       <button class="nav-item" id="statsNav"><span>▤</span><small id="navStats">Statistiques</small></button>
     </nav>
     <footer><span>DAILY MIND</span><span>THINK A LITTLE EVERY DAY</span></footer>
