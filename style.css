@@ -352,3 +352,62 @@
 .login-reward-step.is-final.is-complete{border-color:#b98725}
 .login-reward-strip>small{grid-column:1/-1;font-size:9px;line-height:1.2;color:#8b93a0}
 @media(max-height:740px) and (max-width:600px){.login-reward-strip{padding:7px 10px;gap:5px 10px;margin-bottom:7px}.login-reward-track{gap:4px}.hero{padding-bottom:6px}.home-profile-card{margin-bottom:7px}.daily-progress{padding-top:12px;padding-bottom:11px}}
+
+
+/* v46 — accueil resserré pour afficher les deux cartes inférieures */
+@media(max-height:850px) and (max-width:600px){
+  .screen{padding-top:11px}
+  .hero{padding:0 2px 3px}
+  .hero h1{font-size:clamp(20px,5vw,24px);line-height:1.04;margin:3px 0 4px;letter-spacing:-.8px}
+  .hero p{font-size:11px;line-height:1.2;margin:0 0 5px}
+  .home-profile-card{padding:5px 9px;margin:0 0 6px;gap:8px}
+  .home-profile-avatar{width:31px;height:31px;flex-basis:31px;font-size:19px}
+  .home-profile-copy{gap:1px}
+  .home-profile-copy strong{font-size:12px}
+  .home-profile-copy small{font-size:9px}
+  .home-wallet-line{margin-top:1px;font-size:9px!important}
+  .dm-coin{width:16px;height:16px;flex-basis:16px;font-size:6px}
+  .login-reward-strip{gap:4px 9px;margin-bottom:6px;padding:6px 9px;border-radius:11px}
+  .login-reward-topline strong{font-size:10px}
+  .login-reward-topline>span{font-size:9px}
+  .login-reward-track{gap:3px}
+  .login-reward-step{height:5px}
+  .login-reward-strip>small{font-size:8px}
+  .daily-progress{padding:9px 10px 8px;border-radius:15px}
+  .progress-head>div:first-child{gap:3px}
+  .level-progress-focus{gap:3px}
+  .level-progress-focus .muted,.score-total small{font-size:8px;line-height:9px;min-height:9px;letter-spacing:.8px}
+  .progress-head .current-level-badge{min-height:30px;line-height:20px;font-size:18px}
+  .score-total{gap:3px}
+  .score-total strong{font-size:19px;line-height:30px}
+  .progress-track{height:5px;margin:6px 0}
+  .challenge-list{gap:4px}
+  .challenge-row{padding:4px 7px;gap:7px;border-radius:9px}
+  .challenge-symbol{width:22px;height:22px;flex-basis:22px;border-radius:7px;font-size:13px}
+  .challenge-info strong{font-size:11px}
+  .challenge-info small{font-size:9px}
+  .challenge-check{width:19px;height:19px;flex-basis:19px;border-radius:6px}
+  .primary-btn.daily-play-btn{margin-top:6px;padding:9px 12px;border-radius:10px;font-size:11px}
+  .bottom-stats{gap:7px;margin-top:6px}
+  .bottom-stats .stat-card{min-height:55px;padding:6px 8px;border-radius:11px}
+  .bottom-stats .stat-card small{font-size:7px;letter-spacing:.5px}
+  .bottom-stats .stat-card strong{font-size:17px;margin:3px 0 0;line-height:1}
+  .bottom-stats .stat-card>span{font-size:8px;line-height:1.1}
+  .streak-bonus-note{display:none}
+}
+@media(max-height:700px) and (max-width:600px){
+  .screen{padding-top:8px}
+  .hero h1{font-size:20px;margin:2px 0 3px}
+  .home-profile-card{padding:4px 8px;margin-bottom:5px}
+  .home-profile-avatar{width:28px;height:28px;flex-basis:28px}
+  .login-reward-strip{padding:5px 8px;margin-bottom:5px}
+  .daily-progress{padding:7px 9px}
+  .progress-head .current-level-badge{min-height:26px;line-height:18px;font-size:17px}
+  .score-total strong{line-height:26px;font-size:18px}
+  .progress-track{margin:5px 0}
+  .challenge-row{padding:3px 6px}
+  .challenge-symbol{width:20px;height:20px;flex-basis:20px}
+  .primary-btn.daily-play-btn{padding:8px 10px;margin-top:5px}
+  .bottom-stats{margin-top:5px}
+  .bottom-stats .stat-card{min-height:50px;padding:5px 7px}
+}
