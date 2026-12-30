@@ -1,7 +1,7 @@
 {
   "name": "Daily Mind",
   "short_name": "Daily Mind",
-  "description": "Trois défis de réflexion chaque jour.",
+  "description": "Un parcours de réflexion de 5 000 niveaux.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
