@@ -164,8 +164,19 @@
       </section>
       <section id="rankingScreen" class="screen hidden">
         <div class="eyebrow" id="rankingEyebrow">PARCOURS COLLECTIF</div>
-        <h1 id="rankingTitle">Classement</h1>
-        <div class="card account-card"><h2 id="rankingComingTitle">Bientôt disponible</h2><p id="rankingIntro">Le classement hebdomadaire sera activé après la mise en place du service en ligne.</p></div>
+        <h1 id="rankingTitle">Classement hebdomadaire</h1>
+        <div class="card ranking-card">
+          <p class="ranking-status" id="rankingStatus" aria-live="polite">Connectez-vous pour participer au classement.</p>
+          <div class="ranking-meta hidden" id="rankingMeta">
+            <div><small id="rankingWeekLabel">Semaine</small><strong id="rankingWeek">—</strong></div>
+            <div><small id="rankingGroupLabel">Groupe</small><strong id="rankingGroup">—</strong></div>
+            <span id="rankingCount"></span>
+          </div>
+          <div id="rankingList" class="ranking-list"></div>
+          <button type="button" class="primary-btn ranking-join-btn" id="rankingJoinBtn">Rejoindre le classement</button>
+          <button type="button" class="text-btn ranking-refresh-btn" id="rankingRefreshBtn">Actualiser</button>
+        </div>
+        <p class="ranking-rules" id="rankingRules">Les groupes accueillent jusqu’à 30 joueurs réels. Un nouveau classement commence chaque lundi, selon l’heure de La Réunion.</p>
       </section>
       <section id="bonusScreen" class="screen hidden">
         <div class="eyebrow" id="bonusEyebrow">RÉCOMPENSES</div>
