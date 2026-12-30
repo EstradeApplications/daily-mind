@@ -144,6 +144,7 @@ function beginLevel(){
 }
 function startQuestion(){
  const run=data.campaign.run,index=run.index,type=TYPES[index],difficulty=run.difficulties[index];
+ show("game");
  selected=null;
  const q=makeQuestion(type,difficulty,run.seed+"-"+run.level+"-"+index);
  currentQuestion=q;
@@ -210,6 +211,7 @@ function next(){
 }
 function applyLanguage(){
  document.documentElement.lang=lang;
+ $("langBtn").textContent=lang==="fr"?"EN":"FR";
  $("tagline").textContent=t("tag");$("todayLabel").textContent=t("today");$("welcomeTitle").innerHTML=t("welcome");$("welcomeText").textContent=t("intro");
  $("progressLabel").textContent=t("progress");$("scoreLabel").textContent=t("score");$("streakLabel").textContent=t("streak");$("streakCaption").textContent=t("days");
  $("bestLabel").textContent=t("best");$("bestCaption").textContent=t("alltime");
