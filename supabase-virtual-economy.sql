@@ -13,6 +13,9 @@ create table if not exists public.dm_wallets (
   updated_at timestamptz not null default now()
 );
 
+-- Compatibilité si une version antérieure de cette migration a déjà créé la table.
+alter table public.dm_wallets add column if not exists last_claimed_at timestamptz;
+
 create table if not exists public.dm_wallet_transactions (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
