@@ -327,3 +327,15 @@
 .ranking-metrics{flex:0 0 auto;min-width:62px;align-items:flex-end}
 .ranking-score{font-size:10px;max-width:70px}
 @media(max-width:380px){.ranking-row{gap:5px;padding:9px 6px}.ranking-prize{flex-basis:64px;min-width:64px}.ranking-prize-value{gap:3px}.ranking-prize-unit{font-size:7px}.ranking-score{font-size:9px}}
+
+
+/* Version 43 — règles du jeu et économie virtuelle */
+.rules-card{display:block;padding:18px;margin:12px 0}
+.rules-card h2{margin:0 0 14px;font:800 16px Manrope;color:var(--navy)}
+.rules-content{color:#667080;font-size:11px;line-height:1.65}
+.rules-content p{margin:0 0 12px}
+.rules-content h3{margin:17px 0 7px;color:var(--navy);font:800 12px Manrope}
+.rules-content ul{margin:6px 0 13px;padding-left:19px}
+.rules-content li{padding:2px 0}
+.rules-content strong{color:var(--navy)}
+.rules-content .rules-note{margin-top:17px;padding:11px 12px;border-radius:11px;background:#f4f1e9;color:#81775f;font-size:10px;line-height:1.55}
