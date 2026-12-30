@@ -33,7 +33,8 @@ Application web progressive (PWA) en français, anglais, allemand et espagnol. P
 - Les questions sont générées à partir de plusieurs familles de variantes, selon le mode et la difficulté.
 - Le profil, le pseudo, l’avatar et la photo sont enregistrés localement sur l’appareil ; les sauvegardes JSON incluent désormais le profil.
 - L’authentification par e-mail et mot de passe est connectée à Supabase ; la confirmation d’adresse e-mail est demandée à la création du compte.
-- La progression et le profil ne sont pas encore synchronisés avec le compte ; cette migration sera activée après vérification de l’authentification.
+- Le profil et la progression peuvent être comparés, envoyés vers le compte ou récupérés depuis celui-ci sur un autre appareil. Les transferts restent manuels et demandent une confirmation en cas de différence.
+- La session de connexion est conservée par Supabase ; lorsque l’application revient en ligne ou au premier plan dans Paramètres, elle relance uniquement la vérification. Aucun transfert automatique n’est effectué.
 - Les classements en ligne, la monnaie virtuelle et les aides en jeu ne sont pas encore activés.
 - Le premier chargement doit être effectué en ligne avant l'utilisation hors connexion.
 - Les polices distantes sont facultatives ; le jeu reste utilisable avec les polices système.
