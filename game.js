@@ -38,6 +38,12 @@ Object.assign(I18N.es,{calendarEyebrow:"TU CONSTANCIA",calendarTitle:"Calendario
 Object.assign(I18N.fr,{ranking:"Classement",bonusTab:"Bonus",rankingEyebrow:"PARCOURS COLLECTIF",rankingTitle:"Classement hebdomadaire",rankingComingTitle:"Bientôt disponible",rankingIntro:"Le classement hebdomadaire sera activé après la mise en place du service en ligne.",bonusEyebrow:"RÉCOMPENSES",bonusTitle:"Bonus et aides",bonusComingTitle:"Bientôt disponible",bonusIntro:"Les pièces virtuelles et les aides en jeu seront activées après la mise en place du service en ligne."});
 Object.assign(I18N.en,{ranking:"Ranking",bonusTab:"Rewards",rankingEyebrow:"COMMUNITY JOURNEY",rankingTitle:"Weekly ranking",rankingComingTitle:"Coming soon",rankingIntro:"The weekly ranking will be enabled once the online service is set up.",bonusEyebrow:"REWARDS",bonusTitle:"Rewards and boosts",bonusComingTitle:"Coming soon",bonusIntro:"Virtual coins and in-game boosts will be enabled once the online service is set up."});
 Object.assign(I18N.de,{ranking:"Rangliste",bonusTab:"Bonus",rankingEyebrow:"GEMEINSAME REISE",rankingTitle:"Wöchentliche Rangliste",rankingComingTitle:"Demnächst verfügbar",rankingIntro:"Die wöchentliche Rangliste wird nach Einrichtung des Onlinedienstes aktiviert.",bonusEyebrow:"BELOHNUNGEN",bonusTitle:"Boni und Hilfen",bonusComingTitle:"Demnächst verfügbar",bonusIntro:"Virtuelle Münzen und Spielhilfen werden nach Einrichtung des Onlinedienstes aktiviert."});
+
+Object.assign(I18N.fr,{authTitle:"Compte Daily Mind",authIntro:"Connectez-vous pour préparer la sauvegarde de votre compte sur plusieurs appareils.",authEmail:"Adresse e-mail",authPassword:"Mot de passe",authSignIn:"Se connecter",authSignUp:"Créer un compte",authSignOut:"Se déconnecter",authStarting:"Préparation de la connexion…",authNotConnected:"Vous n’êtes pas connecté.",authConnected:"Connecté avec",authCheckEmail:"Compte créé. Consultez votre boîte e-mail pour confirmer votre adresse avant de vous connecter.",authEmailRequired:"Saisissez une adresse e-mail valide.",authPasswordRequired:"Saisissez votre mot de passe.",authPasswordShort:"Le mot de passe doit contenir au moins 8 caractères.",authWorking:"Veuillez patienter…",authError:"Connexion impossible :",authUnavailable:"Service de connexion indisponible. Vérifiez votre connexion Internet et réessayez.",authHelp:"Un e-mail de confirmation est demandé lors de la création d’un compte. La synchronisation de la progression sera activée dans une prochaine étape."});
+Object.assign(I18N.en,{authTitle:"Daily Mind account",authIntro:"Sign in to prepare your account backup across devices.",authEmail:"Email address",authPassword:"Password",authSignIn:"Sign in",authSignUp:"Create account",authSignOut:"Sign out",authStarting:"Preparing sign-in…",authNotConnected:"You are not signed in.",authConnected:"Signed in as",authCheckEmail:"Account created. Check your inbox to confirm your email address before signing in.",authEmailRequired:"Enter a valid email address.",authPasswordRequired:"Enter your password.",authPasswordShort:"Your password must contain at least 8 characters.",authWorking:"Please wait…",authError:"Sign-in failed:",authUnavailable:"Sign-in service unavailable. Check your internet connection and try again.",authHelp:"Email confirmation is required for new accounts. Progress synchronisation will be enabled in a later step."});
+Object.assign(I18N.de,{authTitle:"Daily Mind-Konto",authIntro:"Melde dich an, um die Kontosicherung auf mehreren Geräten vorzubereiten.",authEmail:"E-Mail-Adresse",authPassword:"Passwort",authSignIn:"Anmelden",authSignUp:"Konto erstellen",authSignOut:"Abmelden",authStarting:"Anmeldung wird vorbereitet…",authNotConnected:"Du bist nicht angemeldet.",authConnected:"Angemeldet als",authCheckEmail:"Konto erstellt. Bitte bestätige deine E-Mail-Adresse über den Link in deinem Posteingang.",authEmailRequired:"Gib eine gültige E-Mail-Adresse ein.",authPasswordRequired:"Gib dein Passwort ein.",authPasswordShort:"Das Passwort muss mindestens 8 Zeichen enthalten.",authWorking:"Bitte warten…",authError:"Anmeldung fehlgeschlagen:",authUnavailable:"Der Anmeldedienst ist nicht verfügbar. Prüfe deine Internetverbindung und versuche es erneut.",authHelp:"Bei neuen Konten ist eine E-Mail-Bestätigung erforderlich. Die Synchronisierung des Spielfortschritts folgt in einem späteren Schritt."});
+Object.assign(I18N.es,{authTitle:"Cuenta Daily Mind",authIntro:"Inicia sesión para preparar la copia de seguridad de tu cuenta en varios dispositivos.",authEmail:"Correo electrónico",authPassword:"Contraseña",authSignIn:"Iniciar sesión",authSignUp:"Crear cuenta",authSignOut:"Cerrar sesión",authStarting:"Preparando el acceso…",authNotConnected:"No has iniciado sesión.",authConnected:"Sesión iniciada como",authCheckEmail:"Cuenta creada. Revisa tu correo y confirma la dirección antes de iniciar sesión.",authEmailRequired:"Introduce una dirección de correo válida.",authPasswordRequired:"Introduce tu contraseña.",authPasswordShort:"La contraseña debe tener al menos 8 caracteres.",authWorking:"Espera un momento…",authError:"No se pudo iniciar sesión:",authUnavailable:"El servicio de acceso no está disponible. Comprueba tu conexión e inténtalo de nuevo.",authHelp:"Las cuentas nuevas requieren confirmación por correo electrónico. La sincronización del progreso se activará en una próxima etapa."});
+
 Object.assign(I18N.es,{ranking:"Clasificación",bonusTab:"Bonos",rankingEyebrow:"RECORRIDO EN COMUNIDAD",rankingTitle:"Clasificación semanal",rankingComingTitle:"Próximamente",rankingIntro:"La clasificación semanal se activará cuando esté configurado el servicio en línea.",bonusEyebrow:"RECOMPENSAS",bonusTitle:"Bonos y ayudas",bonusComingTitle:"Próximamente",bonusIntro:"Las monedas virtuales y las ayudas del juego se activarán cuando esté configurado el servicio en línea."});
 
 let lang=localStorage.getItem("dm_lang")||"fr";
@@ -116,6 +122,72 @@ function importProfilePhoto(file){
  };
  reader.onerror=()=>setProfileStatus(t("profilePhotoError"),true);
  reader.readAsDataURL(file);
+}
+
+
+const SUPABASE_URL="https://ekqyitjmghuzzfgxrdlr.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_P307wz10fw0oCddQ5OZWpA_gjTxKNNQ";
+const APP_REDIRECT_URL="https://estradeapplications.github.io/daily-mind/";
+let supabaseClient=null,supabaseLoadPromise=null,authUser=null,authStatusKey="authStarting",authStatusDetail="";
+function setAuthStatus(key,detail=""){authStatusKey=key;authStatusDetail=detail;renderAuthUI()}
+function renderAuthUI(){
+ if(!$("authStatus"))return;
+ $("authTitle").textContent=t("authTitle");$("authIntro").textContent=t("authIntro");
+ $("authEmailLabel").textContent=t("authEmail");$("authPasswordLabel").textContent=t("authPassword");
+ $("authSignInBtn").textContent=t("authSignIn");$("authSignUpBtn").textContent=t("authSignUp");$("authSignOutBtn").textContent=t("authSignOut");
+ $("authHelp").textContent=t("authHelp");
+ $("authStatus").textContent=authUser?t("authConnected")+" "+(authUser.email||""):t(authStatusKey);
+ if(authStatusDetail)$("authStatus").textContent+=" "+authStatusDetail;
+ $("authStatus").classList.toggle("error",!!authStatusDetail&&authStatusKey==="authError");
+ $("authSignInBtn").classList.toggle("hidden",!!authUser);$("authSignUpBtn").classList.toggle("hidden",!!authUser);$("authSignOutBtn").classList.toggle("hidden",!authUser);
+}
+async function loadSupabaseClient(){
+ if(supabaseClient)return supabaseClient;
+ if(!supabaseLoadPromise){
+  supabaseLoadPromise=new Promise((resolve,reject)=>{
+   if(window.supabase&&window.supabase.createClient){resolve();return}
+   const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";script.async=true;
+   script.onload=()=>window.supabase&&window.supabase.createClient?resolve():reject(new Error("Supabase SDK unavailable"));
+   script.onerror=()=>reject(new Error("Unable to load Supabase SDK"));document.head.appendChild(script);
+  });
+ }
+ await supabaseLoadPromise;
+ if(!supabaseClient){
+  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const sessionResult=await supabaseClient.auth.getSession();if(sessionResult.error)throw sessionResult.error;
+  authUser=sessionResult.data.session?sessionResult.data.session.user:null;
+  supabaseClient.auth.onAuthStateChange((_event,session)=>{authUser=session?session.user:null;authStatusKey=authUser?"authConnected":"authNotConnected";authStatusDetail="";renderAuthUI()});
+ }
+ return supabaseClient;
+}
+async function initializeAuth(){
+ renderAuthUI();
+ try{await loadSupabaseClient();setAuthStatus(authUser?"authConnected":"authNotConnected")}
+ catch(error){setAuthStatus("authUnavailable",error&&error.message?error.message:"")}
+}
+async function performAuth(action){
+ const email=$("authEmail").value.trim(),password=$("authPassword").value;
+ if(action!=="signOut"){
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setAuthStatus("authEmailRequired");return}
+  if(!password){setAuthStatus("authPasswordRequired");return}
+  if(action==="signUp"&&password.length<8){setAuthStatus("authPasswordShort");return}
+ }
+ const buttons=[$("authSignInBtn"),$("authSignUpBtn"),$("authSignOutBtn")];buttons.forEach(button=>button.disabled=true);setAuthStatus("authWorking");
+ try{
+  const client=await loadSupabaseClient();let result;
+  if(action==="signUp"){
+   result=await client.auth.signUp({email,password,options:{emailRedirectTo:APP_REDIRECT_URL}});
+   if(result.error)throw result.error;$("authPassword").value="";
+   if(result.data.session){authUser=result.data.session.user;setAuthStatus("authConnected")}else{authUser=null;setAuthStatus("authCheckEmail")}
+  }else if(action==="signIn"){
+   result=await client.auth.signInWithPassword({email,password});if(result.error)throw result.error;
+   $("authPassword").value="";authUser=result.data.user;setAuthStatus("authConnected");
+  }else{
+   result=await client.auth.signOut();if(result.error)throw result.error;
+   authUser=null;$("authPassword").value="";setAuthStatus("authNotConnected");
+  }
+ }catch(error){setAuthStatus("authError",error&&error.message?error.message:"")}
+ finally{buttons.forEach(button=>button.disabled=false);renderAuthUI()}
 }
 
 const LOCALES={fr:"fr-FR",en:"en-US",de:"de-DE",es:"es-ES"};
@@ -299,6 +371,7 @@ function ensureRun(){
 }
 function show(name){
  screen=name;
+ if(name==="settings")initializeAuth();
  ["homeScreen","gameScreen","resultScreen","statsScreen","settingsScreen","rankingScreen","bonusScreen"].forEach(id=>$(id).classList.toggle("hidden",id!==name+"Screen"));
  $("homeNav").classList.toggle("active",name==="home");$("statsNav").classList.toggle("active",name==="stats");$("rankingNav").classList.toggle("active",name==="ranking");$("bonusNav").classList.toggle("active",name==="bonus");$("settingsNav").classList.toggle("active",name==="settings");
 }
@@ -445,7 +518,7 @@ function applyLanguage(){
  $("tagline").textContent=t("tag");$("todayLabel").textContent=t("today");$("welcomeTitle").innerHTML=t("welcome");$("welcomeText").textContent=t("intro");
  $("progressLabel").textContent=t("progress");$("scoreLabel").textContent=t("score");$("streakLabel").textContent=t("streak");$("streakCaption").textContent=t("days");
  $("bestLabel").textContent=t("best");$("bestCaption").textContent=t("alltime");
- $("navHome").textContent=t("home");renderProfile();$("navStats").textContent=t("stats");$("navRanking").textContent=t("ranking");$("navBonus").textContent=t("bonusTab");$("navSettings").textContent=t("settings");$("settingsEyebrow").textContent=t("settingsEyebrow");$("settingsTitle").textContent=t("settings");$("accountIntro").textContent=t("accountIntro");$("accountConnectTitle").textContent=t("accountConnectTitle");$("accountConnectText").textContent=t("accountConnectText");$("rankingEyebrow").textContent=t("rankingEyebrow");$("rankingTitle").textContent=t("rankingTitle");$("rankingComingTitle").textContent=t("rankingComingTitle");$("rankingIntro").textContent=t("rankingIntro");$("bonusEyebrow").textContent=t("bonusEyebrow");$("bonusTitle").textContent=t("bonusTitle");$("bonusComingTitle").textContent=t("bonusComingTitle");$("bonusIntro").textContent=t("bonusIntro");$("settingsGeneralTitle").textContent=t("settingsGeneralTitle");$("settingsGeneralText").textContent=t("settingsGeneralText");$("legalTitle").textContent=t("legalTitle");$("legalText").textContent=t("legalText");$("backText").textContent=t("back");
+ $("navHome").textContent=t("home");renderProfile();$("navStats").textContent=t("stats");$("navRanking").textContent=t("ranking");$("navBonus").textContent=t("bonusTab");$("navSettings").textContent=t("settings");$("settingsEyebrow").textContent=t("settingsEyebrow");$("settingsTitle").textContent=t("settings");$("accountIntro").textContent=t("accountIntro");renderAuthUI();$("rankingEyebrow").textContent=t("rankingEyebrow");$("rankingTitle").textContent=t("rankingTitle");$("rankingComingTitle").textContent=t("rankingComingTitle");$("rankingIntro").textContent=t("rankingIntro");$("bonusEyebrow").textContent=t("bonusEyebrow");$("bonusTitle").textContent=t("bonusTitle");$("bonusComingTitle").textContent=t("bonusComingTitle");$("bonusIntro").textContent=t("bonusIntro");$("settingsGeneralTitle").textContent=t("settingsGeneralTitle");$("settingsGeneralText").textContent=t("settingsGeneralText");$("legalTitle").textContent=t("legalTitle");$("legalText").textContent=t("legalText");$("backText").textContent=t("back");
  $("validateBtn").textContent=t("validate");$("resultEyebrow").textContent=t("levelDone");$("pointsWord").textContent=t("points");
  $("resultHomeBtn").textContent=data.campaign.level>MAX_LEVEL?t("resultHome"):t("nextLevel");
  $("statsBackText").textContent=t("back");$("statsEyebrow").textContent=t("journey");$("statsTitle").textContent=t("statsTitle");
@@ -477,11 +550,15 @@ $("profilePhotoBtn").addEventListener("click",()=>$("profilePhotoInput").click()
 $("profilePhotoInput").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(file)importProfilePhoto(file);e.target.value=""});
 
 $("settingsNav").addEventListener("click",()=>show("settings"));
+$("authSignInBtn").addEventListener("click",()=>performAuth("signIn"));
+$("authSignUpBtn").addEventListener("click",()=>performAuth("signUp"));
+$("authSignOutBtn").addEventListener("click",()=>performAuth("signOut"));
+$("authPassword").addEventListener("keydown",e=>{if(e.key==="Enter"&&!authUser)performAuth("signIn")});
 $("statsBackBtn").addEventListener("click",()=>{renderHome();show("home")});
 $("resetBtn").addEventListener("click",()=>{if(confirm(t("confirm"))){data=freshData();save();renderHome();renderStats()}});
-$("exportBtn").addEventListener("click",()=>{save();const blob=new Blob([JSON.stringify({app:"Daily Mind",version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="daily-mind-sauvegarde.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+$("exportBtn").addEventListener("click",()=>{save();const blob=new Blob([JSON.stringify({app:"Daily Mind",version:2,exportedAt:new Date().toISOString(),data,profile},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="daily-mind-sauvegarde.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("importBtn").addEventListener("click",()=>$("importFile").click());
-$("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(({fr:"Remplacer la progression actuelle par cette sauvegarde ?",en:"Replace current progress with this backup?",de:"Den aktuellen Fortschritt durch diese Sicherung ersetzen?",es:"¿Sustituir el progreso actual por esta copia?"})[lang])){data=normalizeImportedData(backup.data);save();renderHome();renderStats();alert(({fr:"Progression restaurée.",en:"Progress restored.",de:"Fortschritt wiederhergestellt.",es:"Progreso restaurado."})[lang])}}catch(err){alert(({fr:"Fichier de sauvegarde invalide.",en:"Invalid backup file.",de:"Ungültige Sicherungsdatei.",es:"Archivo de copia de seguridad no válido."})[lang])}finally{$("importFile").value=""}};reader.readAsText(file)});
+$("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(({fr:"Remplacer la progression et le profil actuels par cette sauvegarde ?",en:"Replace current progress and profile with this backup?",de:"Den aktuellen Fortschritt und das Profil durch diese Sicherung ersetzen?",es:"¿Sustituir el progreso y el perfil actuales por esta copia?"})[lang])){data=normalizeImportedData(backup.data);save();if(backup.profile&&typeof backup.profile==="object"){profile={name:typeof backup.profile.name==="string"?backup.profile.name.slice(0,20):"",avatar:AVATARS[backup.profile.avatar]?backup.profile.avatar:"man1",photo:typeof backup.profile.photo==="string"&&backup.profile.photo.startsWith("data:image/")?backup.profile.photo:""};persistProfile();renderProfile()}renderHome();renderStats();alert(({fr:"Progression et profil restaurés.",en:"Progress and profile restored.",de:"Fortschritt und Profil wiederhergestellt.",es:"Progreso y perfil restaurados."})[lang])}}catch(err){alert(({fr:"Fichier de sauvegarde invalide.",en:"Invalid backup file.",de:"Ungültige Sicherungsdatei.",es:"Archivo de copia de seguridad no válido."})[lang])}finally{$("importFile").value=""}};reader.readAsText(file)});
 applyLanguage();show("home");
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&refreshDateState()){renderHome();renderStats()}});
 window.addEventListener("focus",()=>{if(refreshDateState()){renderHome();renderStats()}});
