@@ -219,7 +219,7 @@ function applyLanguage(){
  $("validateBtn").textContent=t("validate");$("resultEyebrow").textContent=t("levelDone");$("pointsWord").textContent=t("points");
  $("resultHomeBtn").textContent=data.campaign.level>MAX_LEVEL?t("resultHome"):t("nextLevel");
  $("statsBackText").textContent=t("back");$("statsEyebrow").textContent=t("journey");$("statsTitle").textContent=t("statsTitle");
- $("totalDaysLabel").textContent=t("played");$("totalPointsLabel").textContent=t("total");$("bestRunLabel").textContent=t("bestDay");$("currentStreakLabel").textContent=t("currentStreak");$("historyTitle").textContent=t("history");$("resetBtn").textContent=t("reset");
+ $("totalDaysLabel").textContent=t("played");$("totalPointsLabel").textContent=t("total");$("bestRunLabel").textContent=t("bestDay");$("currentStreakLabel").textContent=t("currentStreak");$("historyTitle").textContent=t("history");$("resetBtn").textContent=t("reset");$("exportBtn").textContent=lang==="fr"?"Sauvegarder ma progression":"Back up my progress";$("importBtn").textContent=lang==="fr"?"Restaurer une sauvegarde":"Restore a backup";
  renderHome();renderStats();
 }
 $("langBtn").addEventListener("click",()=>{lang=lang==="fr"?"en":"fr";localStorage.setItem("dm_lang",lang);applyLanguage();if(screen==="game"&&currentQuestion)startQuestion()});
@@ -232,6 +232,9 @@ $("homeNav").addEventListener("click",()=>{renderHome();show("home")});
 $("statsNav").addEventListener("click",()=>{renderStats();show("stats")});
 $("statsBackBtn").addEventListener("click",()=>{renderHome();show("home")});
 $("resetBtn").addEventListener("click",()=>{if(confirm(t("confirm"))){data=freshData();save();renderHome();renderStats()}});
+$("exportBtn").addEventListener("click",()=>{save();const blob=new Blob([JSON.stringify({app:"Daily Mind",version:1,exportedAt:new Date().toISOString(),data},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="daily-mind-sauvegarde.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(lang==="fr"?"Remplacer la progression actuelle par cette sauvegarde ?":"Replace current progress with this backup?")){data=backup.data;save();renderHome();renderStats();alert(lang==="fr"?"Progression restaurée.":"Progress restored.")}}catch(err){alert(lang==="fr"?"Fichier de sauvegarde invalide.":"Invalid backup file.")}finally{$("importFile").value=""}};reader.readAsText(file)});
 applyLanguage();show("home");
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
 let deferredPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").classList.remove("hidden")});
