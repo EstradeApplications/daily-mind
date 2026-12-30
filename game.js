@@ -331,6 +331,7 @@ function renderRankingLabels(){
  $("rankingEyebrow").textContent=rankingText("rankingEyebrow");
  $("rankingTitle").textContent=rankingText("rankingTitle");
  $("rankingJoinBtn").textContent=rankingText("rankingJoin");
+ $("rankingWeekLabel").textContent=rankingText("rankingWeekLabel");$("rankingGroupLabel").textContent=rankingText("rankingGroupLabel");
  $("rankingRefreshBtn").textContent=rankingText("rankingRefresh");
  $("rankingRules").textContent=rankingText("rankingRules");
 }
