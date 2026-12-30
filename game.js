@@ -94,8 +94,13 @@ function ensureRun(){
  if(c.level>MAX_LEVEL)return false;
  if(!c.run||c.run.level!==c.level){
   c.run={level:c.level,index:0,difficulties:[randomDifficulty(),randomDifficulty(),randomDifficulty()],seed:Date.now()+"-"+Math.random().toString(36).slice(2),answers:[]};
-  save();
  }
+ const run=c.run;
+ run.answers=Array.isArray(run.answers)?run.answers:[];
+ run.difficulties=Array.isArray(run.difficulties)&&run.difficulties.length===3?run.difficulties:[randomDifficulty(),randomDifficulty(),randomDifficulty()];
+ run.index=Math.max(0,Math.min(2,Number.isInteger(run.index)?run.index:0));
+ while(run.index<3&&run.answers[run.index])run.index++;
+ save();
  return true;
 }
 function show(name){
@@ -111,7 +116,7 @@ function renderHome(){
  $("progressBar").style.width=((run?run.answers.length:0)/3*100)+"%";
  $("challengeList").innerHTML=TYPES.map((type,i)=>{
   const done=!!(run&&run.answers[i]);
-  return '<div class="challenge-row '+(done?"done":"")+'"><span class="challenge-symbol">'+(["∑","◈","×"][i])+'</span><span class="challenge-info"><strong>'+t(type)+'</strong><small>'+t(type+"Sub")+'</small></span><span class="challenge-state">'+(done?"✓ "+t("finished"):t("play"))+'</span></div>';
+  return '<div class="challenge-row '+(done?"done":"")+'"><span class="challenge-symbol">'+(["∑","◈","×"][i])+'</span><span class="challenge-info"><strong>'+t(type)+'</strong><small>'+t(type+"Sub")+'</small></span><span class="challenge-check '+(done?"checked":"")+'" aria-label="'+(done?t("finished"):"")+'">'+(done?"✓":"")+'</span></div>';
  }).join("");
  $("streakValue").innerHTML=getStreak()+' <span>🔥</span>';
  $("bestValue").textContent=c.points.toLocaleString(lang==="fr"?"fr-FR":"en-US");
@@ -132,7 +137,10 @@ function renderStats(){
 }
 function beginLevel(){
  if(data.campaign.level>MAX_LEVEL){renderHome();show("home");return}
- ensureRun();startQuestion();
+ if(!ensureRun())return;
+ const run=data.campaign.run;
+ if(run.index>=3){completeLevel();return}
+ startQuestion();
 }
 function startQuestion(){
  const run=data.campaign.run,index=run.index,type=TYPES[index],difficulty=run.difficulties[index];
@@ -153,7 +161,13 @@ function startQuestion(){
   selected=b.dataset.answer;document.querySelectorAll(".answer-option").forEach(x=>x.classList.toggle("selected",x===b));$("validateBtn").disabled=false;
  }));
  const saved=run.answers[index];
- if(saved){selected=saved.selected;document.querySelectorAll(".answer-option").forEach(b=>{b.disabled=true;if(b.dataset.answer===q.answer)b.classList.add("correct");else if(b.dataset.answer===saved.selected)b.classList.add("wrong")});$("feedback").textContent=saved.good?t("correct")+" +"+saved.points+" "+t("pts"):t("wrong")+q.answer;$("feedback").className="feedback "+(saved.good?"good":"bad");$("validateBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");$("nextBtn").textContent=t("continue")}
+ if(saved&&saved.selected!==undefined){
+  selected=saved.selected;
+  document.querySelectorAll(".answer-option").forEach(b=>{b.disabled=true;if(b.dataset.answer===q.answer)b.classList.add("correct");else if(b.dataset.answer===saved.selected)b.classList.add("wrong")});
+  $("feedback").textContent=saved.good?t("correct")+" +"+saved.points+" "+t("pts"):t("wrong")+q.answer;
+  $("feedback").className="feedback "+(saved.good?"good":"bad");
+  $("validateBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden");$("nextBtn").textContent=t("continue");
+ }
 }
 function validate(){
  if(selected===null){$("feedback").textContent=t("choose");return}
