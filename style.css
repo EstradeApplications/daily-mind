@@ -51,3 +51,36 @@
 .home-profile-copy strong{font:700 13px Manrope;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-profile-copy small{font-size:10px;color:#8b93a0}
 .home-profile-arrow{font-size:25px;line-height:1;color:#a18448;padding:0 3px}
+
+
+/* Version 17 — accueil compact et alignement du bloc de progression */
+.hero{padding:2px 2px 8px}
+.hero h1{font-size:clamp(23px,5.7vw,28px);line-height:1.08;margin:6px 0}
+.hero p{font-size:12px;line-height:1.35;margin:0 0 9px}
+.hero .date-pill{padding:5px 9px}
+.home-profile-card{padding:8px 12px;margin-bottom:9px;gap:10px}
+.home-profile-avatar{width:40px;height:40px;flex-basis:40px;font-size:23px}
+.daily-progress{padding:14px 14px 13px}
+.progress-head{align-items:flex-start}
+.level-progress-focus{gap:6px}
+.level-progress-focus .muted,.score-total small{line-height:11px;min-height:11px}
+.progress-head .current-level-badge{min-height:39px;line-height:23px}
+.score-total{gap:7px}
+.score-total strong{display:block;line-height:39px}
+.progress-track{margin:10px 0 9px}
+.challenge-list{gap:6px}
+.challenge-row{padding:7px 9px;gap:9px}
+.challenge-symbol{width:28px;height:28px;border-radius:9px;font-size:15px}
+.primary-btn.daily-play-btn{margin-top:9px;padding:13px 16px}
+@media(max-height:760px){
+ .screen{padding-top:15px}
+ .hero{padding-top:0;padding-bottom:6px}
+ .hero h1{font-size:clamp(22px,5.4vw,26px);margin:5px 0}
+ .hero p{margin-bottom:7px}
+ .home-profile-card{padding:7px 11px;margin-bottom:8px}
+ .home-profile-avatar{width:36px;height:36px;flex-basis:36px}
+ .daily-progress{padding:12px 13px 11px}
+ .challenge-row{padding:6px 8px}
+ .challenge-symbol{width:26px;height:26px;flex-basis:26px}
+ .primary-btn.daily-play-btn{padding:12px 15px}
+}
