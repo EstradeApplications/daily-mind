@@ -61,8 +61,8 @@ begin
           (5000, 20)
       ) as m(threshold, reward)
     union all
-    select threshold, 10
-      from generate_series(7500, 200000, 2500) as threshold
+    select gs.threshold, 10
+      from generate_series(7500, 200000, 2500) as gs(threshold)
     order by threshold
   loop
     exit when v_milestone.threshold > p_total_points;
@@ -92,16 +92,6 @@ begin
            updated_at = clock_timestamp()
      where user_id = v_user_id;
 
-    update public.dm_wallet_transactions t
-       set balance_after = v_new_balance
-     where t.user_id = v_user_id
-       and t.transaction_type = 'progress_milestone'
-       and t.id = (
-         select max(t2.id)
-           from public.dm_wallet_transactions t2
-          where t2.user_id = v_user_id
-            and t2.transaction_type = 'progress_milestone'
-       );
   end if;
 
   return jsonb_build_object(
