@@ -285,3 +285,8 @@
 .ranking-join-btn{margin-top:5px}
 .ranking-refresh-btn{margin:12px auto 0}
 .ranking-rules{margin:12px 4px;color:#969ca5;font-size:10px;line-height:1.55;text-align:center}
+
+
+/* Version 37 — photo personnelle dans le classement */
+.ranking-avatar{overflow:hidden}
+.ranking-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
