@@ -316,12 +316,14 @@
 
 /* Version 40 — jeton visuel centré dans chaque ligne du classement */
 .ranking-row{gap:7px}
-.ranking-prize{display:flex;flex:0 0 76px;min-width:76px;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
-.ranking-prize-label{font-size:8px;line-height:1.15;color:#9299a4;white-space:nowrap}
-.ranking-prize-value{display:flex;align-items:center;justify-content:center;gap:4px;color:#8b6b2e}
+.ranking-prize{display:flex;flex:0 0 76px;min-width:76px;min-height:48px;flex-direction:column;align-items:center;justify-content:center;align-self:center;gap:3px;text-align:center}
+.ranking-award-icon{display:grid;place-items:center;width:25px;height:25px;font-size:21px;line-height:1;filter:drop-shadow(0 1px 1px rgba(25,35,48,.15))}
+.ranking-award-icon.chocolate{filter:sepia(1) saturate(1.7) hue-rotate(330deg) brightness(.78) drop-shadow(0 1px 1px rgba(25,35,48,.18))}
+.ranking-award-icon.radish{font-size:22px;filter:drop-shadow(0 1px 1px rgba(25,35,48,.12))}
+.ranking-prize-value{display:flex;align-items:center;justify-content:center;gap:4px;color:#8b6b2e;white-space:nowrap}
 .ranking-coin{width:20px;height:20px;flex:0 0 20px;font-size:7px}
 .ranking-prize-value strong{font-size:13px;font-weight:900;line-height:1}
 .ranking-prize-unit{font-size:8px;color:#8b6b2e}
 .ranking-metrics{flex:0 0 auto;min-width:62px;align-items:flex-end}
 .ranking-score{font-size:10px;max-width:70px}
-@media(max-width:380px){.ranking-row{gap:5px;padding:9px 6px}.ranking-prize{flex-basis:64px;min-width:64px}.ranking-prize-label{font-size:7px}.ranking-prize-unit{font-size:7px}.ranking-score{font-size:9px}}
+@media(max-width:380px){.ranking-row{gap:5px;padding:9px 6px}.ranking-prize{flex-basis:64px;min-width:64px}.ranking-prize-value{gap:3px}.ranking-prize-unit{font-size:7px}.ranking-score{font-size:9px}}
