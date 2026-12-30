@@ -1,5 +1,5 @@
-const CACHE="daily-mind-v41";
-const FILES=["./","./index.html","./style.css?v=41","./game.js?v=41","./manifest.json?v=21","./icons/bulb.svg?v=6"];
+const CACHE="daily-mind-v42";
+const FILES=["./","./index.html","./style.css?v=42","./game.js?v=42","./manifest.json?v=21","./icons/bulb.svg?v=6"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
