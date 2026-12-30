@@ -32,7 +32,7 @@
         </div>
         <button type="button" class="home-profile-card" id="homeProfileShortcut" aria-label="Ouvrir mon profil">
           <span class="home-profile-avatar" id="homeProfileAvatar">👨🏻</span>
-          <span class="home-profile-copy"><strong id="homeProfileName">Votre profil</strong><small id="homeProfileCaption">Votre espace personnel</small></span>
+          <span class="home-profile-copy"><strong id="homeProfileName">Votre profil</strong><small id="homeProfileCaption">Votre espace personnel</small><small class="home-wallet-line"><span class="dm-coin" aria-hidden="true">DM</span><span id="homeWalletBalance">0 jeton</span></small></span>
           <span class="home-profile-arrow" aria-hidden="true">›</span>
         </button>
         <div class="daily-progress card">
@@ -64,6 +64,17 @@
           <div class="calendar-weekdays" id="calendarWeekdays"></div>
           <div class="calendar-grid" id="calendarGrid"></div>
           <div class="calendar-legend"><span class="calendar-legend-mark">✓</span><span id="calendarLegend">Jour joué</span><strong id="calendarMonthCount"></strong></div>
+        </div>
+      </div>
+      <div class="daily-reward-overlay hidden" id="dailyRewardModal" role="dialog" aria-modal="true" aria-labelledby="dailyRewardTitle">
+        <div class="daily-reward-dialog">
+          <div class="daily-reward-coin" aria-hidden="true"><span>DM</span></div>
+          <div class="eyebrow" id="dailyRewardDay">Jour 1 sur 7</div>
+          <h2 id="dailyRewardTitle">Votre récompense quotidienne</h2>
+          <p id="dailyRewardIntro">Merci pour votre fidélité !</p>
+          <strong class="daily-reward-amount" id="dailyRewardAmount">+1 jeton</strong>
+          <div class="daily-reward-balance"><span id="dailyRewardBalanceLabel">Votre cagnotte</span><strong id="dailyRewardBalance">1 jeton</strong></div>
+          <button type="button" class="primary-btn" id="dailyRewardCloseBtn">Continuer</button>
         </div>
       </div>
       <section id="gameScreen" class="screen hidden">
@@ -193,6 +204,6 @@
     </nav>
     <footer><span>DAILY MIND</span><span>THINK A LITTLE EVERY DAY</span></footer>
   </div>
-  <script src="game.js?v=37"></script>
+  <script src="game.js?v=38"></script>
 </body>
 </html>
