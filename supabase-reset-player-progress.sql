@@ -76,7 +76,7 @@ begin
   values (v_user_id, 1, v_payload, 1, clock_timestamp())
   on conflict (user_id) do update
     set payload = excluded.payload,
-        revision = public.account_sync.revision + 1,
+        revision = account_sync.revision + 1,
         updated_at = excluded.updated_at;
 
   -- Retire toutes les participations hebdomadaires de ce compte.
