@@ -29,6 +29,12 @@ Object.assign(I18N.fr,{reset:"Réinitialiser ma progression"});
 Object.assign(I18N.en,{reset:"Reset my progress"});
 Object.assign(I18N.de,{reset:"Meinen Fortschritt zurücksetzen"});
 Object.assign(I18N.es,{reset:"Restablecer mi progreso"});
+
+Object.assign(I18N.fr,{reset:"Réinitialiser les données de jeu",resetConfirm:"Cette action effacera définitivement ta progression, tes niveaux, tes points, ton calendrier, ton historique, tes résultats de classement et ta cagnotte de jetons, sur cet appareil et dans le compte en ligne. Ton profil (pseudo, avatar, photo) et ton compte de connexion seront conservés. Continuer ?",resetLogin:"Connecte-toi à ton compte Daily Mind avant de réinitialiser les données locales et en ligne.",resetWorking:"Réinitialisation en cours…",resetSuccess:"La progression et les données de jeu ont été réinitialisées. Ton profil et ton compte sont conservés.",resetError:"La réinitialisation en ligne a échoué. Aucune donnée locale n’a été effacée. Détail : "});
+Object.assign(I18N.en,{reset:"Reset game data",resetConfirm:"This will permanently erase your progress, levels, points, calendar, history, leaderboard results and token wallet on this device and in your online account. Your profile (username, avatar, photo) and sign-in account will be preserved. Continue?",resetLogin:"Sign in to your Daily Mind account before resetting local and online data.",resetWorking:"Resetting…",resetSuccess:"Your progress and game data have been reset. Your profile and account are preserved.",resetError:"The online reset failed. No local data was erased. Details: "});
+Object.assign(I18N.de,{reset:"Spieldaten zurücksetzen",resetConfirm:"Dadurch werden dein Fortschritt, Level, Punkte, Kalender, Verlauf, Ranglistenergebnisse und Jeton-Guthaben auf diesem Gerät und im Onlinekonto endgültig gelöscht. Dein Profil (Benutzername, Avatar, Foto) und dein Anmeldekonto bleiben erhalten. Fortfahren?",resetLogin:"Melde dich bei deinem Daily Mind-Konto an, bevor du lokale und Online-Daten zurücksetzt.",resetWorking:"Zurücksetzen…",resetSuccess:"Dein Fortschritt und deine Spieldaten wurden zurückgesetzt. Profil und Konto bleiben erhalten.",resetError:"Das Zurücksetzen im Onlinedienst ist fehlgeschlagen. Lokal wurden keine Daten gelöscht. Details: "});
+Object.assign(I18N.es,{reset:"Restablecer datos del juego",resetConfirm:"Esto eliminará definitivamente tu progreso, niveles, puntos, calendario, historial, resultados de clasificación y saldo de fichas en este dispositivo y en tu cuenta en línea. Se conservarán tu perfil (apodo, avatar, foto) y tu cuenta de acceso. ¿Continuar?",resetLogin:"Inicia sesión en tu cuenta de Daily Mind antes de restablecer los datos locales y en línea.",resetWorking:"Restableciendo…",resetSuccess:"Se han restablecido tu progreso y los datos del juego. Tu perfil y tu cuenta se conservan.",resetError:"No se pudo restablecer la cuenta en línea. No se han borrado datos locales. Detalles: "});
+
 Object.assign(I18N.fr,{calendarEyebrow:"VOTRE RÉGULARITÉ",calendarTitle:"Calendrier d’activité",calendarLegend:"Jour joué",calendarDays:"jours joués",calendarPrev:"Mois précédent",calendarNext:"Mois suivant",calendarClose:"Fermer",profileHomeCaption:"Votre espace personnel",profileNameLabel:"Votre pseudo",profileNamePlaceholder:"Choisissez un pseudo",profileSave:"Enregistrer le pseudo",profileSaved:"Profil enregistré.",profileChooseAvatar:"Choisissez votre avatar",profilePhoto:"Importer une photo personnelle",profilePhotoHint:"La photo est redimensionnée et conservée uniquement sur cet appareil.",profilePhotoError:"Impossible de charger cette image.",profilePhotoTooLarge:"Image trop volumineuse (8 Mo maximum).",profileDefault:"Votre profil",profileNameRequired:"Saisissez un pseudo.",avatarMan1:"Homme 1",avatarMan2:"Homme 2",avatarWoman1:"Femme 1",avatarWoman2:"Femme 2",avatarDog:"Chien",avatarCat:"Chat"});
 Object.assign(I18N.en,{account:"Account",accountEyebrow:"PERSONAL SPACE",accountIntro:"Personalise your profile on this device.",accountLocalTitle:"Profile on this device",accountLocalText:"Your username and avatar are stored only on this device for now.",accountConnectTitle:"Sign in",accountConnectText:"Google, Facebook and email sign-in will be added after the online service is configured.",settings:"Settings",settingsEyebrow:"APPLICATION",settingsGeneralTitle:"General preferences",settingsGeneralText:"Application preferences will be grouped here.",legalTitle:"Legal information",legalText:"Legal notices will be added in this section."});
 Object.assign(I18N.en,{calendarEyebrow:"YOUR CONSISTENCY",calendarTitle:"Activity calendar",calendarLegend:"Day played",calendarDays:"days played",calendarPrev:"Previous month",calendarNext:"Next month",calendarClose:"Close",profileHomeCaption:"Your personal space",profileNameLabel:"Your username",profileNamePlaceholder:"Choose a username",profileSave:"Save username",profileSaved:"Profile saved.",profileChooseAvatar:"Choose your avatar",profilePhoto:"Upload a personal photo",profilePhotoHint:"Your photo is resized and stored only on this device.",profilePhotoError:"Unable to load this image.",profilePhotoTooLarge:"Image is too large (8 MB maximum).",profileDefault:"Your profile",profileNameRequired:"Enter a username.",avatarMan1:"Man 1",avatarMan2:"Man 2",avatarWoman1:"Woman 1",avatarWoman2:"Woman 2",avatarDog:"Dog",avatarCat:"Cat"});
@@ -922,7 +928,34 @@ $("authPasswordToggle").addEventListener("click",()=>{
  input.focus();
 });
 $("statsBackBtn").addEventListener("click",()=>{renderHome();show("home")});
-$("resetBtn").addEventListener("click",()=>{if(confirm(t("confirm"))){data=freshData();save();renderHome();renderStats()}});
+async function resetPlayerProgress(){
+ try{
+  if(!authUser)await loadSupabaseClient();
+  if(!authUser){alert(t("resetLogin"));return}
+  if(!confirm(t("resetConfirm")))return;
+  const button=$("resetBtn");button.disabled=true;button.textContent=t("resetWorking");
+  const client=await loadSupabaseClient();
+  const result=await client.rpc("dm_reset_player_progress",{
+   p_profile:cloneJSON(profile),
+   p_timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"
+  });
+  if(result.error)throw result.error;
+  if(!result.data||result.data.reset!==true)throw new Error("The server did not confirm the reset");
+  data=freshData();save();
+  walletState={balance:0,streak:0,last_login_date:null,timezone:null};
+  walletAttemptedUser=authUser.id;
+  syncRemotePayload=normalizedSyncPayload(localSyncPayload());
+  syncState={status:"same",revision:syncState.revision===null?null:syncState.revision+1,updatedAt:new Date().toISOString(),detail:""};
+  renderWalletBalance();renderHome();renderStats();
+  await checkAccountSync();
+  alert(t("resetSuccess"));
+ }catch(error){
+  alert(t("resetError")+(error&&error.message?error.message:String(error)));
+ }finally{
+  const button=$("resetBtn");button.disabled=false;button.textContent=t("reset");
+ }
+}
+$("resetBtn").addEventListener("click",resetPlayerProgress);
 $("exportBtn").addEventListener("click",()=>{save();const blob=new Blob([JSON.stringify({app:"Daily Mind",version:2,exportedAt:new Date().toISOString(),data,profile},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="daily-mind-sauvegarde.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("importBtn").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(({fr:"Remplacer la progression et le profil actuels par cette sauvegarde ?",en:"Replace current progress and profile with this backup?",de:"Den aktuellen Fortschritt und das Profil durch diese Sicherung ersetzen?",es:"¿Sustituir el progreso y el perfil actuales por esta copia?"})[lang])){data=normalizeImportedData(backup.data);save();if(backup.profile&&typeof backup.profile==="object"){profile={name:typeof backup.profile.name==="string"?backup.profile.name.slice(0,20):"",avatar:AVATARS[backup.profile.avatar]?backup.profile.avatar:"man1",photo:typeof backup.profile.photo==="string"&&backup.profile.photo.startsWith("data:image/")?backup.profile.photo:""};persistProfile();renderProfile()}renderHome();renderStats();if(screen==="ranking")loadRanking();alert(({fr:"Progression et profil restaurés.",en:"Progress and profile restored.",de:"Fortschritt und Profil wiederhergestellt.",es:"Progreso y perfil restaurados."})[lang])}}catch(err){alert(({fr:"Fichier de sauvegarde invalide.",en:"Invalid backup file.",de:"Ungültige Sicherungsdatei.",es:"Archivo de copia de seguridad no válido."})[lang])}finally{$("importFile").value=""}};reader.readAsText(file)});
