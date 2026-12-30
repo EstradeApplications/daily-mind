@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111c32">
   <meta name="description" content="DAILY MIND — un parcours de 1 000 niveaux de réflexion.">
-  <link rel="manifest" href="manifest.json?v=17">
+  <link rel="manifest" href="manifest.json?v=18">
   <link rel="icon" href="icons/bulb.svg?v=6">
   <link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
   <title>DAILY MIND</title>
 </head>
 <body>
@@ -29,7 +29,6 @@
           <div class="eyebrow" id="todayLabel">VOTRE PARCOURS</div>
           <h1 id="welcomeTitle">Un esprit affûté.<br><em>Un niveau après l'autre.</em></h1>
           <p id="welcomeText">Trois épreuves pour franchir chaque niveau.</p>
-          <div class="date-pill"><span class="live-dot"></span><span id="dateText"></span></div>
         </div>
         <button type="button" class="home-profile-card" id="homeProfileShortcut" aria-label="Ouvrir mon profil">
           <span class="home-profile-avatar" id="homeProfileAvatar">👨🏻</span>
@@ -46,11 +45,27 @@
           <button type="button" class="primary-btn daily-play-btn" id="dailyPlayBtn">JOUER</button>
         </div>
         <div class="bottom-stats">
-          <div class="stat-card"><small id="streakLabel">SÉRIE QUOTIDIENNE</small><strong id="streakValue">0 <span>🔥</span></strong><span id="streakCaption">jours consécutifs</span></div>
+          <button type="button" class="stat-card streak-card" id="streakCalendarBtn" aria-haspopup="dialog" aria-controls="calendarModal"><small id="streakLabel">SÉRIE QUOTIDIENNE</small><strong id="streakValue">0 <span>🔥</span></strong><span id="streakCaption">jours consécutifs</span></button>
           <div class="stat-card"><small id="bestLabel">SCORE CUMULÉ</small><strong id="bestValue">0</strong><span id="bestCaption">depuis le début</span></div>
         </div>
         <p class="streak-bonus-note" id="streakBonusText">La série quotidienne est un bonus de motivation.</p>
       </section>
+      <div class="calendar-overlay hidden" id="calendarModal" role="dialog" aria-modal="true" aria-labelledby="calendarTitle">
+        <div class="calendar-dialog">
+          <div class="calendar-heading">
+            <div><span class="eyebrow" id="calendarEyebrow">VOTRE RÉGULARITÉ</span><h2 id="calendarTitle">Calendrier d'activité</h2></div>
+            <button type="button" class="calendar-close" id="calendarCloseBtn" aria-label="Fermer">×</button>
+          </div>
+          <div class="calendar-month-row">
+            <button type="button" class="calendar-month-btn" id="calendarPrevBtn" aria-label="Mois précédent">‹</button>
+            <strong id="calendarMonthLabel"></strong>
+            <button type="button" class="calendar-month-btn" id="calendarNextBtn" aria-label="Mois suivant">›</button>
+          </div>
+          <div class="calendar-weekdays" id="calendarWeekdays"></div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+          <div class="calendar-legend"><span class="calendar-legend-mark">✓</span><span id="calendarLegend">Jour joué</span><strong id="calendarMonthCount"></strong></div>
+        </div>
+      </div>
       <section id="gameScreen" class="screen hidden">
         <button class="back-btn" id="backBtn">← <span id="backText">Retour</span></button>
         <div class="game-meta">
@@ -142,6 +157,6 @@
     </nav>
     <footer><span>DAILY MIND</span><span>THINK A LITTLE EVERY DAY</span></footer>
   </div>
-  <script src="game.js?v=17"></script>
+  <script src="game.js?v=18"></script>
 </body>
 </html>
