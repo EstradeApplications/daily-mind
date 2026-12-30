@@ -37,3 +37,8 @@ Application web progressive (PWA) en français, anglais, allemand et espagnol. P
 - Les classements en ligne, la monnaie virtuelle et les aides en jeu ne sont pas encore activés.
 - Le premier chargement doit être effectué en ligne avant l'utilisation hors connexion.
 - Les polices distantes sont facultatives ; le jeu reste utilisable avec les polices système.
+
+## Préparer la synchronisation du compte
+- `supabase-sync.sql` : migration additive à exécuter dans **Supabase → SQL Editor** pour créer le stockage privé du profil et de la progression, avec politiques RLS et écriture conditionnelle par révision.
+- Cette migration ne modifie pas les huit tables existantes et ne supprime aucune donnée.
+- La synchronisation dans l'application n'est pas encore activée : elle sera publiée après exécution et vérification de cette migration, puis tests de reconnexion et de conflits.
