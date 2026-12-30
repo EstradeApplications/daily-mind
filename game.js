@@ -2,8 +2,9 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const STORE = "dailyMind_v1";
-const today = new Date();
-const dateKey = today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+let today = new Date();
+const localDateKey = date => date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+let dateKey = localDateKey(today);
 const MAX_LEVEL = 5000;
 const I18N = {
  fr:{
@@ -25,6 +26,7 @@ const I18N = {
 };
 
 Object.assign(I18N.fr,{calendarEyebrow:"VOTRE RÉGULARITÉ",calendarTitle:"Calendrier d’activité",calendarLegend:"Jour joué",calendarDays:"jours joués",calendarPrev:"Mois précédent",calendarNext:"Mois suivant",calendarClose:"Fermer",profileHomeCaption:"Votre espace personnel",profileNameLabel:"Votre pseudo",profileNamePlaceholder:"Choisissez un pseudo",profileSave:"Enregistrer le pseudo",profileSaved:"Profil enregistré.",profileChooseAvatar:"Choisissez votre avatar",profilePhoto:"Importer une photo personnelle",profilePhotoHint:"La photo est redimensionnée et conservée uniquement sur cet appareil.",profilePhotoError:"Impossible de charger cette image.",profilePhotoTooLarge:"Image trop volumineuse (8 Mo maximum).",profileDefault:"Votre profil",profileNameRequired:"Saisissez un pseudo.",avatarMan1:"Homme 1",avatarMan2:"Homme 2",avatarWoman1:"Femme 1",avatarWoman2:"Femme 2",avatarDog:"Chien",avatarCat:"Chat"});
+Object.assign(I18N.en,{account:"Account",accountEyebrow:"PERSONAL SPACE",accountIntro:"Personalise your profile on this device.",accountLocalTitle:"Profile on this device",accountLocalText:"Your username and avatar are stored only on this device for now.",accountConnectTitle:"Sign in",accountConnectText:"Google, Facebook and email sign-in will be added after the online service is configured.",settings:"Settings",settingsEyebrow:"APPLICATION",settingsGeneralTitle:"General preferences",settingsGeneralText:"Application preferences will be grouped here."});
 Object.assign(I18N.en,{calendarEyebrow:"YOUR CONSISTENCY",calendarTitle:"Activity calendar",calendarLegend:"Day played",calendarDays:"days played",calendarPrev:"Previous month",calendarNext:"Next month",calendarClose:"Close",profileHomeCaption:"Your personal space",profileNameLabel:"Your username",profileNamePlaceholder:"Choose a username",profileSave:"Save username",profileSaved:"Profile saved.",profileChooseAvatar:"Choose your avatar",profilePhoto:"Upload a personal photo",profilePhotoHint:"Your photo is resized and stored only on this device.",profilePhotoError:"Unable to load this image.",profilePhotoTooLarge:"Image is too large (8 MB maximum).",profileDefault:"Your profile",profileNameRequired:"Enter a username.",avatarMan1:"Man 1",avatarMan2:"Man 2",avatarWoman1:"Woman 1",avatarWoman2:"Woman 2",avatarDog:"Dog",avatarCat:"Cat"});
 Object.assign(I18N.de,{calendarEyebrow:"DEINE REGELMÄSSIGKEIT",calendarTitle:"Aktivitätskalender",calendarLegend:"Gespielter Tag",calendarDays:"gespielte Tage",calendarPrev:"Vorheriger Monat",calendarNext:"Nächster Monat",calendarClose:"Schließen",profileHomeCaption:"Dein persönlicher Bereich",profileNameLabel:"Dein Benutzername",profileNamePlaceholder:"Benutzernamen wählen",profileSave:"Benutzernamen speichern",profileSaved:"Profil gespeichert.",profileChooseAvatar:"Wähle deinen Avatar",profilePhoto:"Eigenes Foto hochladen",profilePhotoHint:"Dein Foto wird verkleinert und nur auf diesem Gerät gespeichert.",profilePhotoError:"Dieses Bild kann nicht geladen werden.",profilePhotoTooLarge:"Das Bild ist zu groß (maximal 8 MB).",profileDefault:"Dein Profil",profileNameRequired:"Gib einen Benutzernamen ein.",avatarMan1:"Mann 1",avatarMan2:"Mann 2",avatarWoman1:"Frau 1",avatarWoman2:"Frau 2",avatarDog:"Hund",avatarCat:"Katze"});
 Object.assign(I18N.es,{calendarEyebrow:"TU CONSTANCIA",calendarTitle:"Calendario de actividad",calendarLegend:"Día jugado",calendarDays:"días jugados",calendarPrev:"Mes anterior",calendarNext:"Mes siguiente",calendarClose:"Cerrar",profileHomeCaption:"Tu espacio personal",profileNameLabel:"Tu apodo",profileNamePlaceholder:"Elige un apodo",profileSave:"Guardar apodo",profileSaved:"Perfil guardado.",profileChooseAvatar:"Elige tu avatar",profilePhoto:"Importar una foto personal",profilePhotoHint:"La foto se reduce y se guarda únicamente en este dispositivo.",profilePhotoError:"No se puede cargar esta imagen.",profilePhotoTooLarge:"La imagen es demasiado grande (máximo 8 MB).",profileDefault:"Tu perfil",profileNameRequired:"Introduce un apodo.",avatarMan1:"Hombre 1",avatarMan2:"Hombre 2",avatarWoman1:"Mujer 1",avatarWoman2:"Mujer 2",avatarDog:"Perro",avatarCat:"Gato"});
@@ -130,10 +132,18 @@ function loadData(){
 let data=loadData();
 let screen="home",selected=null,currentQuestion=null;
 function save(){localStorage.setItem(STORE,JSON.stringify(data))}
+function refreshDateState(){
+ const now=new Date(),nextKey=localDateKey(now);
+ if(nextKey===dateKey)return false;
+ today=now;dateKey=nextKey;
+ if(data.campaign.todayKey!==dateKey){data.campaign.todayKey=dateKey;data.campaign.todayPoints=0;save()}
+ return true;
+}
 function dateObj(k){return new Date(k+"T12:00:00")}
 function dayDiff(a,b){return Math.round((dateObj(b)-dateObj(a))/86400000)}
 function markActiveDay(){data.activityDays[dateKey]=true}
 function getStreak(){
+ refreshDateState();
  const keys=[...new Set([...Object.keys(data.activityDays),...Object.keys(data.days).filter(k=>data.days[k].completed)])].sort().reverse();
  if(!keys.length)return 0;
  let cursor=keys[0],n=1;
@@ -280,6 +290,7 @@ function renderCalendar(){
  $("calendarMonthCount").textContent=count+" "+t("calendarDays");
 }
 function openCalendar(){
+ refreshDateState();
  calendarCursor=new Date(today.getFullYear(),today.getMonth(),1);
  renderCalendar();$("calendarModal").classList.remove("hidden");
  $("calendarCloseBtn").focus();
@@ -313,6 +324,7 @@ function renderStats(){
  $("historyList").innerHTML=c.history.length?c.history.slice(-10).reverse().map(x=>'<div class="history-line"><span>'+t("historyLevel")+' '+x.level+' · '+x.date+'</span><strong>'+x.score+' '+t("pts")+'</strong></div>').join(""):'<div class="empty-history">'+t("empty")+'</div>';
 }
 function beginLevel(){
+ refreshDateState();
  if(data.campaign.level>MAX_LEVEL){renderHome();show("home");return}
  if(!ensureRun())return;
  const run=data.campaign.run;
@@ -348,6 +360,7 @@ function startQuestion(){
  }
 }
 function validate(){
+ refreshDateState();
  if(selected===null){$("feedback").textContent=t("choose");return}
  const run=data.campaign.run,index=run.index,difficulty=run.difficulties[index];
  const good=selected===currentQuestion.answer;
@@ -430,6 +443,8 @@ $("exportBtn").addEventListener("click",()=>{save();const blob=new Blob([JSON.st
 $("importBtn").addEventListener("click",()=>$("importFile").click());
 $("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(({fr:"Remplacer la progression actuelle par cette sauvegarde ?",en:"Replace current progress with this backup?",de:"Den aktuellen Fortschritt durch diese Sicherung ersetzen?",es:"¿Sustituir el progreso actual por esta copia?"})[lang])){data=backup.data;save();renderHome();renderStats();alert(({fr:"Progression restaurée.",en:"Progress restored.",de:"Fortschritt wiederhergestellt.",es:"Progreso restaurado."})[lang])}}catch(err){alert(({fr:"Fichier de sauvegarde invalide.",en:"Invalid backup file.",de:"Ungültige Sicherungsdatei.",es:"Archivo de copia de seguridad no válido."})[lang])}finally{$("importFile").value=""}};reader.readAsText(file)});
 applyLanguage();show("home");
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&refreshDateState()){renderHome();renderStats()}});
+window.addEventListener("focus",()=>{if(refreshDateState()){renderHome();renderStats()}});
 if("serviceWorker" in navigator&&location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
 let deferredPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").classList.remove("hidden")});
 $("installBtn").addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("installBtn").classList.add("hidden")});
