@@ -826,6 +826,9 @@ function applyLanguage(){
 }
 $("langSelect").addEventListener("change",e=>{lang=e.target.value;localStorage.setItem("dm_lang",lang);applyLanguage();if(screen==="game"&&currentQuestion)startQuestion()});
 $("dailyPlayBtn").addEventListener("click",beginLevel);
+$("dailyRewardCloseBtn").addEventListener("click",closeDailyReward);
+$("dailyRewardModal").addEventListener("click",e=>{if(e.target===$("dailyRewardModal"))closeDailyReward()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dailyRewardModal").classList.contains("hidden"))closeDailyReward()});
 $("brandHome").addEventListener("click",e=>{e.preventDefault();renderHome();show("home")});
 $("validateBtn").addEventListener("click",validate);$("nextBtn").addEventListener("click",next);
 $("backBtn").addEventListener("click",()=>{renderHome();show("home")});
