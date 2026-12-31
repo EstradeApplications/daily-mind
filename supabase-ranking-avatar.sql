@@ -38,7 +38,7 @@ set search_path = ''
 as $function$
 declare
   v_user_id uuid := auth.uid();
-  v_week_start date := date_trunc('week', now() at time zone 'Indian/Reunion')::date;
+  v_week_start date := date_trunc('week', now() at time zone 'UTC')::date;
   v_group_id bigint;
   v_group_number integer;
   v_count integer;
@@ -123,7 +123,7 @@ set search_path = ''
 as $function$
 declare
   v_user_id uuid := auth.uid();
-  v_week_start date := date_trunc('week', now() at time zone 'Indian/Reunion')::date;
+  v_week_start date := date_trunc('week', now() at time zone 'UTC')::date;
   v_group_id bigint;
   v_group_number integer;
   v_count integer;
