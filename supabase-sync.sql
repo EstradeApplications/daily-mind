@@ -12,9 +12,8 @@ create table if not exists public.account_sync (
 
 alter table public.account_sync enable row level security;
 
-revoke all on table public.account_sync from anon;
-revoke all on table public.account_sync from authenticated;
-grant select, insert, update on table public.account_sync to authenticated;
+revoke all on table public.account_sync from anon, authenticated;
+grant select on table public.account_sync to authenticated;
 
 do $policies$
 begin
@@ -65,7 +64,7 @@ returns table (
   current_updated_at timestamptz
 )
 language plpgsql
-security invoker
+security definer
 set search_path = ''
 as $function$
 declare
