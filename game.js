@@ -80,7 +80,7 @@ const AVATARS={man1:"👨🏻",man2:"🧔🏻",woman1:"👩🏻",woman2:"👩�
 function loadProfile(){
  try{
   const saved=JSON.parse(localStorage.getItem(PROFILE_STORE)||"{}");
-  return {name:typeof saved.name==="string"?saved.name.slice(0,20):"",avatar:AVATARS[saved.avatar]?saved.avatar:"man1",photo:typeof saved.photo==="string"&&saved.photo.startsWith("data:image/")?saved.photo:""};
+  return {name:typeof saved.name==="string"?saved.name.replace(/[\\x00-\\x1F\\x7F]/g,"").slice(0,20):"",avatar:AVATARS[saved.avatar]?saved.avatar:"man1",photo:typeof saved.photo==="string"&&saved.photo.length<=180000&&/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(saved.photo)?saved.photo:""};
  }catch(e){return {name:"",avatar:"man1",photo:""}}
 }
 let profile=loadProfile();
@@ -678,7 +678,7 @@ function loadData(){
   }
   const c=d.campaign;c.level=Math.max(1,Math.min(MAX_LEVEL+1,c.level||1));c.points=c.points||0;c.todayPoints=c.todayPoints||0;c.todayKey=c.todayKey||dateKey;c.completedLevels=c.completedLevels||0;c.history=c.history||[];c.run=c.run||null;
   if(c.todayKey!==dateKey){c.todayKey=dateKey;c.todayPoints=0}
-  return d;
+  return normalizeImportedData(d);
  }catch(e){return freshData()}
 }
 let data=loadData();
@@ -694,14 +694,30 @@ function normalizeImportedData(candidate){
  c.todayPoints=Number(c.todayPoints)||0;
  c.todayKey=typeof c.todayKey==="string"?c.todayKey:dateKey;
  c.completedLevels=Number(c.completedLevels)||0;
- c.history=Array.isArray(c.history)?c.history:[];
- c.history.forEach(item=>{if(item&&item.date)d.activityDays[item.date]=true});
+ c.points=Math.max(0,Math.min(200000,Number(c.points)||0));
+ c.todayPoints=Math.max(0,Math.min(200000,Number(c.todayPoints)||0));
+ c.completedLevels=Math.max(0,Math.min(5000,Number(c.completedLevels)||0));
+ c.history=(Array.isArray(c.history)?c.history:[]).slice(-100).filter(item=>item&&typeof item==="object").map(item=>({
+  level:Math.max(1,Math.min(5000,Number(item.level)||1)),
+  score:Math.max(0,Math.min(100,Number(item.score)||0)),
+  date:typeof item.date==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date)?item.date:dateKey,
+  correct:Math.max(0,Math.min(3,Number(item.correct)||0))
+ }));
+ c.history.forEach(item=>{d.activityDays[item.date]=true});
  c.run=c.run&&typeof c.run==="object"?c.run:null;
  if(c.run){
-  c.run.level=Number(c.run.level)||c.level;
-  c.run.seed=c.run.seed||("restored-"+c.run.level);
-  c.run.answers=Array.isArray(c.run.answers)?c.run.answers:[];
-  c.run.difficulties=Array.isArray(c.run.difficulties)&&c.run.difficulties.length===3?c.run.difficulties:difficultiesForLevel(c.level);
+  c.run.level=Math.max(1,Math.min(MAX_LEVEL,Number(c.run.level)||c.level));
+  c.run.seed=typeof c.run.seed==="string"?c.run.seed.slice(0,100):("restored-"+c.run.level);
+  c.run.answers=Array.isArray(c.run.answers)?c.run.answers.slice(0,3).map(answer=>answer&&typeof answer==="object"?{
+   selected:typeof answer.selected==="string"?answer.selected.slice(0,80):"",
+   good:answer.good===true,
+   points:Math.max(0,Math.min(15,Number(answer.points)||0)),
+   difficulty:["easy","medium","hard"].includes(answer.difficulty)?answer.difficulty:"easy"
+  }:null):[];
+  c.run.difficulties=Array.isArray(c.run.difficulties)&&c.run.difficulties.length===3?c.run.difficulties.map(value=>["easy","medium","hard"].includes(value)?value:"easy"):difficultiesForLevel(c.run.level);
+  const rawAids=c.run.aids&&typeof c.run.aids==="object"?c.run.aids:{};
+  c.run.aids={};
+  for(let i=0;i<3;i++){const removed=rawAids[i]&&Array.isArray(rawAids[i].removedOptions)?rawAids[i].removedOptions:[];c.run.aids[i]={removedOptions:removed.filter(value=>typeof value==="string").slice(0,4).map(value=>value.slice(0,80))}}
   c.run.index=Math.max(0,Math.min(2,Number.isInteger(c.run.index)?c.run.index:0));
   while(c.run.index<3&&c.run.answers[c.run.index])c.run.index++;
  }
@@ -925,7 +941,9 @@ function renderStats(){
  $("totalPoints").textContent=c.points.toLocaleString(lang==="fr"?"fr-FR":"en-US");
  $("bestRun").textContent=c.level>MAX_LEVEL?MAX_LEVEL:Math.max(1,c.level);
  $("currentStreak").textContent=getStreak();
- $("historyList").innerHTML=c.history.length?c.history.slice(-10).reverse().map(x=>'<div class="history-line"><span>'+t("historyLevel")+' '+x.level+' · '+x.date+'</span><strong>'+x.score+' '+t("pts")+'</strong></div>').join(""):'<div class="empty-history">'+t("empty")+'</div>';
+ const historyList=$("historyList");historyList.replaceChildren();
+ if(c.history.length){c.history.slice(-10).reverse().forEach(item=>{const line=document.createElement("div");line.className="history-line";const label=document.createElement("span");label.textContent=t("historyLevel")+" "+item.level+" · "+item.date;const score=document.createElement("strong");score.textContent=item.score+" "+t("pts");line.append(label,score);historyList.appendChild(line)})}
+ else{const empty=document.createElement("div");empty.className="empty-history";empty.textContent=t("empty");historyList.appendChild(empty)}
 }
 function beginLevel(){
  refreshDateState();
@@ -1122,7 +1140,7 @@ async function resetPlayerProgress(){
 $("resetBtn").addEventListener("click",resetPlayerProgress);
 $("exportBtn").addEventListener("click",()=>{save();const blob=new Blob([JSON.stringify({app:"Daily Mind",version:2,exportedAt:new Date().toISOString(),data,profile},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="daily-mind-sauvegarde.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $("importBtn").addEventListener("click",()=>$("importFile").click());
-$("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(({fr:"Remplacer la progression et le profil actuels par cette sauvegarde ?",en:"Replace current progress and profile with this backup?",de:"Den aktuellen Fortschritt und das Profil durch diese Sicherung ersetzen?",es:"¿Sustituir el progreso y el perfil actuales por esta copia?"})[lang])){data=normalizeImportedData(backup.data);save();if(backup.profile&&typeof backup.profile==="object"){profile={name:typeof backup.profile.name==="string"?backup.profile.name.slice(0,20):"",avatar:AVATARS[backup.profile.avatar]?backup.profile.avatar:"man1",photo:typeof backup.profile.photo==="string"&&backup.profile.photo.startsWith("data:image/")?backup.profile.photo:""};persistProfile();renderProfile()}renderHome();renderStats();if(screen==="ranking")loadRanking();alert(({fr:"Progression et profil restaurés.",en:"Progress and profile restored.",de:"Fortschritt und Profil wiederhergestellt.",es:"Progreso y perfil restaurados."})[lang])}}catch(err){alert(({fr:"Fichier de sauvegarde invalide.",en:"Invalid backup file.",de:"Ungültige Sicherungsdatei.",es:"Archivo de copia de seguridad no válido."})[lang])}finally{$("importFile").value=""}};reader.readAsText(file)});
+$("importFile").addEventListener("change",e=>{const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const backup=JSON.parse(reader.result);if(!backup.data||typeof backup.data!=="object"||!backup.data.campaign)throw new Error("invalid");if(confirm(({fr:"Remplacer la progression et le profil actuels par cette sauvegarde ?",en:"Replace current progress and profile with this backup?",de:"Den aktuellen Fortschritt und das Profil durch diese Sicherung ersetzen?",es:"¿Sustituir el progreso y el perfil actuales por esta copia?"})[lang])){data=normalizeImportedData(backup.data);save();if(backup.profile&&typeof backup.profile==="object"){profile={name:typeof backup.profile.name==="string"?backup.profile.name.replace(/[\\x00-\\x1F\\x7F]/g,"").slice(0,20):"",avatar:AVATARS[backup.profile.avatar]?backup.profile.avatar:"man1",photo:typeof backup.profile.photo==="string"&&backup.profile.photo.length<=180000&&/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(backup.profile.photo)?backup.profile.photo:""};persistProfile();renderProfile()}renderHome();renderStats();if(screen==="ranking")loadRanking();alert(({fr:"Progression et profil restaurés.",en:"Progress and profile restored.",de:"Fortschritt und Profil wiederhergestellt.",es:"Progreso y perfil restaurados."})[lang])}}catch(err){alert(({fr:"Fichier de sauvegarde invalide.",en:"Invalid backup file.",de:"Ungültige Sicherungsdatei.",es:"Archivo de copia de seguridad no válido."})[lang])}finally{$("importFile").value=""}};reader.readAsText(file)});
 applyLanguage();show("home");initializeAuth();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(refreshDateState()){renderHome();renderStats()}if(authUser&&screen==="settings")checkAccountSync()}});
 window.addEventListener("online",()=>{renderBonus();renderGameAids();if(authUser){refreshBonusWallet();if(screen==="settings")checkAccountSync()}});
